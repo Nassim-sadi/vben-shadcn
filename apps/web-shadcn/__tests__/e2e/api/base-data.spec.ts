@@ -75,7 +75,7 @@ test.describe('Base data API via frontend calls', () => {
       codeField: 'siteCode',
       nameField: 'siteName',
       keyFields: ['siteCode'],
-      extra: { siteOrder: 1, fflag: 'Y' },
+      extra: { siteOrder: 1, fflag: 'Y', materialName: 'TEST' },
     },
     {
       module: 'model',
@@ -138,7 +138,7 @@ test.describe('Base data API via frontend calls', () => {
     const prerequisites: Array<[string, string, BaseRecord]> = [
       ['color', colorCode, await client.create('color', { colorCode, colorName: `Color ${s}` })],
       ['line', lineCode, await client.create('line', { lineCode, lineName: `Line ${s}` })],
-      ['site', siteCode, await client.create('site', { siteCode, siteName: `Site ${s}`, fflag: 'Y' })],
+      ['site', siteCode, await client.create('site', { siteCode, siteName: `Site ${s}`, materialName: 'TEST', fflag: 'Y' })],
       [
         'warehouse',
         warehouseCode,
@@ -355,6 +355,7 @@ test.describe('Base data API via frontend calls', () => {
     await client.create('site', {
       siteCode,
       siteName: `Site ${s}`,
+      materialName: 'TEST',
       fflag: 'Y',
     });
     cleanup.track('site', siteCode);
@@ -404,6 +405,7 @@ test.describe('Base data API via frontend calls', () => {
     await client.create('site', {
       siteCode,
       siteName: `Site ${s}`,
+      materialName: 'TEST',
       fflag: 'Y',
     });
     cleanup.track('site', siteCode);
@@ -496,5 +498,99 @@ test.describe('Base data API via frontend calls', () => {
       colorCode: whiteCode,
     });
     expect(updated.color, 'color is derived on update').toBe(`White ${s}`);
+  });
+
+  test('site material name is the source for related grids', async () => {
+    const s = suffix();
+    const colorCode = `TEST-SRC-C-${s}`;
+    const lineCode = `TEST-SRC-L-${s}`;
+    const siteCode = `TEST-SRC-S-${s}`;
+    const modelCode = `TEST-SRC-M-${s}`;
+    const siteName = `Site ${s}`;
+    const firstMaterial = `QC-${s}`;
+    const secondMaterial = `REPAIR-${s}`;
+
+    await client.create('color', {
+      colorCode,
+      colorName: `Color ${s}`,
+    });
+    cleanup.track('color', colorCode);
+
+    await client.create('site', {
+      siteCode,
+      siteName,
+      materialName: firstMaterial,
+      fflag: 'Y',
+    });
+    cleanup.track('site', siteCode);
+
+    await client.create('model', {
+      model: modelCode,
+      modelDesc: `Model ${s}`,
+      colorCode,
+      dealFlag: 0,
+    });
+    cleanup.track('model', modelCode);
+
+    await client.create('line', {
+      lineCode,
+      lineName: `Line ${s}`,
+    });
+    cleanup.track('line', lineCode);
+
+    const modelSite = await client.create('model-site', {
+      model: modelCode,
+      siteCode,
+      siteOrder: 1,
+      partScanQty: 1,
+    });
+    cleanup.track('model-site', `${modelCode}|${siteCode}`);
+    expect(modelSite.materialName, 'model site material follows site').toBe(
+      firstMaterial,
+    );
+    expect(modelSite.siteName, 'model site name follows site').toBe(siteName);
+
+    const lineSite = await client.create('line-site', {
+      lineCode,
+      siteCode,
+      siteOrder: 1,
+    });
+    cleanup.track('line-site', `${lineCode}|${siteCode}`);
+    expect(lineSite.materialName, 'line site material follows site').toBe(
+      firstMaterial,
+    );
+    expect(lineSite.siteName, 'line site name follows site').toBe(siteName);
+
+    const before = await client.list('model-site', {
+      model: modelCode,
+      materialName: firstMaterial,
+      pageSize: 10,
+    });
+    expect(before.total, 'model site search by site material').toBe(1);
+
+    await client.update('site', siteCode, { materialName: secondMaterial });
+
+    const after = await client.list('model-site', {
+      model: modelCode,
+      materialName: secondMaterial,
+      pageSize: 10,
+    });
+    expect(after.total, 'model site material follows updated site').toBe(1);
+    expect(after.items[0].materialName).toBe(secondMaterial);
+
+    const stale = await client.list('model-site', {
+      model: modelCode,
+      materialName: firstMaterial,
+      pageSize: 10,
+    });
+    expect(stale.total, 'old material no longer matches').toBe(0);
+
+    const lineSiteAfter = await client.list('line-site', {
+      lineCode,
+      materialName: secondMaterial,
+      pageSize: 10,
+    });
+    expect(lineSiteAfter.total, 'line site material follows updated site').toBe(1);
+    expect(lineSiteAfter.items[0].siteName).toBe(siteName);
   });
 });

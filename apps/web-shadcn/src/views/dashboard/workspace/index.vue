@@ -104,20 +104,20 @@ const quickNavItems: WorkbenchQuickNavItem[] = [
   {
     color: '#e18525',
     icon: 'ion:layers-outline',
-    title: $t('page.dashboard.workspace.navComponents'),
-    url: '/demos/features/icons',
+    title: $t('system.baseData.title'),
+    url: '/base',
   },
   {
     color: '#3fb27f',
     icon: 'ion:settings-outline',
-    title: $t('page.dashboard.workspace.navSystem'),
-    url: '/demos/features/login-expired', // This URL is an example, adjust according to actual situation in real projects
+    title: $t('system.title'),
+    url: '/system',
   },
   {
     color: '#4daf1bc9',
     icon: 'ion:key-outline',
-    title: $t('page.dashboard.workspace.navPermissions'),
-    url: '/demos/access/page-control',
+    title: $t('system.role.title'),
+    url: '/system/role',
   },
   {
     color: '#00d8ff',

@@ -659,6 +659,8 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         baseOptions('line', 'lineCode', 'lineName'),
       ),
       formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
+      searchText('siteName', 'siteName'),
+      searchText('materialName', 'materialName'),
     ],
     form: () => [
       formSelect(
@@ -684,6 +686,8 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         [
           textColumn('lineCode', 'lineCode', 150),
           textColumn('siteCode', 'siteCode', 150),
+          textColumn('siteName', 'siteName', 150),
+          textColumn('materialName', 'materialName', 150),
           textColumn('siteOrder', 'order', 100),
           textColumn('license', 'license'),
           textColumn('priorCheck', 'priorCheck'),
@@ -709,6 +713,9 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
       ),
       formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
       formSelect('scanUserCode', 'scanUserCode', userOptions()),
+      searchText('userName', 'userName'),
+      searchText('siteName', 'siteName'),
+      searchText('materialName', 'materialName'),
     ],
     form: () => [
       formSelect(
@@ -732,7 +739,10 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         [
           textColumn('lineCode', 'lineCode', 150),
           textColumn('siteCode', 'siteCode', 150),
+          textColumn('siteName', 'siteName', 150),
+          textColumn('materialName', 'materialName', 150),
           textColumn('scanUserCode', 'scanUserCode', 170),
+          textColumn('userName', 'userName', 150),
           textColumn('remark', 'remark', 180),
         ],
         'scanUserCode',
@@ -754,6 +764,8 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         baseOptions('model', 'model', 'modelDesc'),
       ),
       formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
+      searchText('siteName', 'siteName'),
+      searchText('materialName', 'materialName'),
     ],
     form: () => [
       formSelect(
@@ -778,6 +790,8 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         [
           textColumn('model', 'model', 150),
           textColumn('siteCode', 'siteCode', 150),
+          textColumn('siteName', 'siteName', 150),
+          textColumn('materialName', 'materialName', 150),
           textColumn('siteOrder', 'order', 100),
           textColumn('partScanQty', 'partScanQty', 120),
           textColumn('remark', 'remark', 180),
@@ -792,7 +806,7 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
     permission: 'BaseUserWareHouseRelation',
     titleKey: 'system.base.userWarehouse.title',
     nameKey: 'system.base.userWarehouse.name',
-    nameField: 'userCode',
+    nameField: 'userName',
     keyFields: ['userCode', 'wareHouseCode'],
     search: () => [
       formSelect('userCode', 'userCode', userOptions()),
@@ -801,6 +815,8 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         'wareHouseCode',
         baseOptions('warehouse', 'wareHouseCode', 'wareHouseName'),
       ),
+      searchText('userName', 'userName'),
+      searchText('wareHouseName', 'wareHouseName'),
     ],
     form: () => [
       formSelect('userCode', 'userCode', userOptions(), true),
@@ -817,10 +833,12 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         onActionClick,
         [
           textColumn('userCode', 'userCode', 160),
+          textColumn('userName', 'userName', 160),
           textColumn('wareHouseCode', 'wareHouseCode', 180),
+          textColumn('wareHouseName', 'wareHouseName', 180),
           textColumn('remark', 'remark', 180),
         ],
-        'userCode',
+        'userName',
         label('userName'),
         'BaseUserWareHouseRelation',
       ),
