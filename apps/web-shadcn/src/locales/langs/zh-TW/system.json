@@ -216,6 +216,7 @@
     },
     "component": "頁面元件",
     "hideChildrenInMenu": "隱藏子選單",
+    "showButtons": "顯示按鈕",
     "hideInBreadcrumb": "在麵包屑中隱藏",
     "hideInMenu": "隱藏選單",
     "hideInTab": "在標籤欄中隱藏",

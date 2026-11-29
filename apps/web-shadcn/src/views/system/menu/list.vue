@@ -4,6 +4,7 @@ import type {
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
 
+import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useAccess } from '@vben/access';
@@ -12,7 +13,7 @@ import { IconifyIcon, Plus } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { MenuBadge } from '@vben-core/menu-ui';
-import { Button } from '@vben-core/shadcn-ui';
+import { Button, Switch } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -50,6 +51,27 @@ function flattenMenuTree(rows: MenuRow[]): MenuRow[] {
 
 function collectRows(rows: MenuRow[]): MenuRow[] {
   return rows.flatMap((row) => [row, ...collectRows(row.children ?? [])]);
+}
+
+const showButtons = ref(false);
+
+function filterButtonRows(rows: MenuRow[]): MenuRow[] {
+  if (showButtons.value) {
+    return rows;
+  }
+  return rows
+    .filter((row) => row.type !== 'button')
+    .map((row) => ({
+      ...row,
+      children: filterButtonRows(row.children ?? []),
+    }));
+}
+
+async function onShowButtonsChange(value: boolean) {
+  showButtons.value = value;
+  await onRefresh();
+  // Buttons are children. Expand them when shown, collapse again when hidden.
+  await gridApi.grid?.setAllTreeExpand(value);
 }
 
 async function onMenuRowDragEnd({
@@ -106,7 +128,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_params) => flattenMenuTree(await getMenuList()),
+        query: async (_params) =>
+          flattenMenuTree(filterButtonRows(await getMenuList())),
       },
     },
     rowConfig: {
@@ -130,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     treeConfig: {
       childrenField: 'children',
-      expandAll: true,
+      expandAll: false,
       parentField: 'pid',
       rowField: 'id',
       transform: true,
@@ -162,7 +185,7 @@ function onActionClick({
 }
 
 function onRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 async function onMenuChanged() {
@@ -210,6 +233,13 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.menu.name')]) }}
         </Button>
+        <div class="ml-2 flex items-center gap-2">
+          <Switch
+            :model-value="showButtons"
+            @update:model-value="onShowButtonsChange"
+          />
+          <span class="text-sm">{{ $t('system.menu.showButtons') }}</span>
+        </div>
         <ResetColumnWidthButton
           :columns-factory="columnsFactory"
           :grid-api="gridApi"

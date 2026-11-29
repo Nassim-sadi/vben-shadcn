@@ -217,6 +217,7 @@
     },
     "component": "页面组件",
     "hideChildrenInMenu": "隐藏子菜单",
+    "showButtons": "显示按钮",
     "hideInBreadcrumb": "在面包屑中隐藏",
     "hideInMenu": "隐藏菜单",
     "hideInTab": "在标签栏中隐藏",

@@ -224,6 +224,7 @@
     "hideInMenu": "Hide In Menu",
     "hideInTab": "Hide In Tabbar",
     "hideChildrenInMenu": "Hide Children In Menu",
+    "showButtons": "Show Buttons",
     "hideInBreadcrumb": "Hide In Breadcrumb",
     "advancedSettings": "Other Settings",
     "activePathMustExist": "The path could not find a valid menu",
