@@ -39,6 +39,8 @@ export interface TreeProps {
   selectAllLabel?: string;
   /** 显示由iconField指定的图标 */
   showIcon?: boolean;
+  /** 展开/折叠全部按钮文案 */
+  toggleAllLabel?: string;
   /** 启用展开收缩动画 */
   transition?: boolean;
   /** 树数据 */

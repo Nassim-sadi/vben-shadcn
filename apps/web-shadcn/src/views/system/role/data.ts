@@ -111,7 +111,7 @@ export function useColumns<T = SystemRoleApi.SystemRole>(
       field: 'operation',
       fixed: 'right',
       title: $t('system.role.operation'),
-      width: 220,
+      width: 180,
     },
   ];
 }

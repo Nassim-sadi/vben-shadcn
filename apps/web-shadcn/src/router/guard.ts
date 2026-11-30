@@ -31,6 +31,21 @@ function setupCommonGuard(router: Router) {
   });
 }
 
+function tokenRequiresPasswordChange(token: string | null) {
+  if (!token) {
+    return false;
+  }
+  try {
+    const raw = token.split('.')[1] ?? '';
+    const normalized = raw.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const decoded = JSON.parse(atob(padded));
+    return decoded?.pwd_change_required === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, from) => {
     const accessStore = useAccessStore();
@@ -63,6 +78,19 @@ function setupAccessGuard(router: Router) {
         };
       }
       return to;
+    }
+
+    if (
+      tokenRequiresPasswordChange(accessStore.accessToken) &&
+      to.path !== '/auth/change-password'
+    ) {
+      return {
+        path: '/auth/change-password',
+        query: {
+          username: sessionStorage.getItem('pendingPasswordChangeUsername') ?? '',
+        },
+        replace: true,
+      };
     }
 
     if (accessStore.isAccessChecked) {

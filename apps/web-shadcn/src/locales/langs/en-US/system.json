@@ -92,18 +92,54 @@
       "priorCheck": "Prior Check",
       "level": "Level"
     },
-    "city": { "title": "Cities", "name": "City" },
-    "color": { "title": "Colors", "name": "Color" },
-    "line": { "title": "Lines", "name": "Line" },
-    "warehouse": { "title": "Warehouses", "name": "Warehouse" },
-    "fieldEn": { "title": "Field EN", "name": "Field EN" },
-    "site": { "title": "Sites", "name": "Site" },
-    "model": { "title": "Models", "name": "Model" },
-    "material": { "title": "Materials", "name": "Material" },
-    "lineSite": { "title": "Line Sites", "name": "Line Site" },
-    "lineScanUser": { "title": "Line Scan Users", "name": "Line Scan User" },
-    "modelSite": { "title": "Model Sites", "name": "Model Site" },
-    "userWarehouse": { "title": "User Warehouses", "name": "User Warehouse" }
+    "city": {
+      "title": "Cities",
+      "name": "City"
+    },
+    "color": {
+      "title": "Colors",
+      "name": "Color"
+    },
+    "line": {
+      "title": "Lines",
+      "name": "Line"
+    },
+    "warehouse": {
+      "title": "Warehouses",
+      "name": "Warehouse"
+    },
+    "fieldEn": {
+      "title": "Field EN",
+      "name": "Field EN"
+    },
+    "site": {
+      "title": "Sites",
+      "name": "Site"
+    },
+    "model": {
+      "title": "Models",
+      "name": "Model"
+    },
+    "material": {
+      "title": "Materials",
+      "name": "Material"
+    },
+    "lineSite": {
+      "title": "Line Sites",
+      "name": "Line Site"
+    },
+    "lineScanUser": {
+      "title": "Line Scan Users",
+      "name": "Line Scan User"
+    },
+    "modelSite": {
+      "title": "Model Sites",
+      "name": "Model Site"
+    },
+    "userWarehouse": {
+      "title": "User Warehouses",
+      "name": "User Warehouse"
+    }
   },
   "user": {
     "title": "User Management",
@@ -139,7 +175,11 @@
     "exportAbortConfirm": "Abort the export? Exported progress will be lost.",
     "exportClose": "Close",
     "exportAborted": "Export aborted",
-    "exportFailed": "Export failed"
+    "exportFailed": "Export failed",
+    "resetPassword": "Reset Password",
+    "resetPasswordConfirm": "Reset password for {0}? They will be asked to change it at next login.",
+    "resetPasswordSuccess": "Password for {0} was reset.",
+    "resettingPassword": "Resetting password for {0}..."
   },
   "dict": {
     "title": "Dictionary",
@@ -174,13 +214,16 @@
     "dataUnderDataError": "Dictionary data cannot be nested under other data.",
     "codeFormat": "Style Code may only contain lowercase letters, numbers, and underscores"
   },
-
   "dept": {
     "list": "Department List",
     "name": "Department",
     "title": "Department Management",
+    "deptLogo": "Department Logo",
     "deptName": "Department Name",
     "deptCode": "Department Code",
+    "logoHint": "PNG/JPG/WebP/SVG, up to 256KB.",
+    "logoInvalidType": "Please upload an image file.",
+    "logoTooLarge": "Image must be 256KB or smaller.",
     "order": "Order",
     "status": "Status",
     "createTime": "Create Time",
@@ -188,8 +231,10 @@
     "updateTime": "Update Time",
     "updateUser": "Update User",
     "remark": "Remark",
+    "removeLogo": "Remove",
     "operation": "Operation",
-    "parentDept": "Parent Department"
+    "parentDept": "Parent Department",
+    "uploadLogo": "Upload Logo"
   },
   "menu": {
     "title": "Menu Management",

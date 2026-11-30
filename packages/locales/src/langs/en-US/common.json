@@ -26,5 +26,7 @@
   "more": "More",
   "action": "Action",
   "export": "Export",
-  "import": "Import"
+  "import": "Import",
+  "expandAll": "Expand All",
+  "collapseAll": "Collapse All"
 }

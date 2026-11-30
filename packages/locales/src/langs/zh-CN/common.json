@@ -26,5 +26,7 @@
   "more": "更多",
   "action": "操作",
   "export": "导出",
-  "import": "导入"
+  "import": "导入",
+  "expandAll": "展开全部",
+  "collapseAll": "折叠全部"
 }

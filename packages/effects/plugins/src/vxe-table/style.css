@@ -80,10 +80,23 @@
   .vxe-pager--wrapper {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
   }
 
   .vxe-pager--sizes {
     margin-right: auto;
+  }
+
+  .vxe-pager--sizes .vxe-select,
+  .vxe-pager--sizes .vxe-input {
+    min-width: 7.5rem;
+    width: auto;
+  }
+
+  .vxe-pager--jump .vxe-input {
+    min-width: 3.5rem;
+    width: auto;
   }
 }
 
@@ -141,6 +154,13 @@
 .vxe-tools--operate:not(:empty),
 .vxe-tools--wrapper:not(:empty) {
   padding: 0.6em 0;
+}
+
+.vxe-tools--wrapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .vxe-tools--operate:not(:has(button)) {

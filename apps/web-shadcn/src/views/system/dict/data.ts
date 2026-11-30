@@ -278,7 +278,7 @@ export function useTypeColumns(
       fixed: 'right',
       showOverflow: false,
       title: $t('system.dict.operation'),
-      width: 220,
+      width: 170,
     },
   ];
 }
@@ -365,7 +365,7 @@ export function useDataColumns(
       fixed: 'right',
       showOverflow: false,
       title: $t('system.dict.operation'),
-      width: 160,
+      width: 120,
     },
   ];
 }

@@ -179,36 +179,36 @@ export function useColumns(
   return [
     {
       field: 'userCode',
-      title: $t('system.user.userCode'),
-      width: 180,
+      minWidth: 140,
       sortable: true,
+      title: $t('system.user.userCode'),
     },
     {
       field: 'name',
-      title: $t('system.user.name'),
-      width: 180,
+      minWidth: 140,
       sortable: true,
+      title: $t('system.user.name'),
     },
     {
       field: 'deptName',
+      minWidth: 160,
       title: $t('system.user.deptName'),
-      width: 180,
     },
     {
       field: 'roleName',
+      minWidth: 140,
       title: $t('system.role.roleName'),
-      width: 160,
     },
     {
       field: 'roleCode',
-      title: $t('system.role.roleCode'),
-      width: 160,
+      minWidth: 140,
       sortable: true,
+      title: $t('system.role.roleCode'),
     },
     {
       field: 'mobile',
+      minWidth: 130,
       title: $t('system.user.mobile'),
-      width: 140,
     },
     {
       cellRender: {
@@ -232,36 +232,36 @@ export function useColumns(
     },
     {
       field: 'photoPath',
+      minWidth: 160,
       title: $t('system.user.photoPath'),
-      width: 160,
     },
     {
       field: 'remark',
-      minWidth: 100,
-      title: $t('system.user.remark'),
+      minWidth: 140,
       sortable: true,
+      title: $t('system.user.remark'),
     },
     {
       field: 'createUserName',
+      minWidth: 120,
       title: $t('system.user.createUser'),
-      width: 140,
     },
     {
       field: 'createTime',
-      title: $t('system.user.createTime'),
-      width: 180,
+      minWidth: 170,
       sortable: true,
+      title: $t('system.user.createTime'),
     },
     {
       field: 'updateUserName',
+      minWidth: 120,
       title: $t('system.user.updateUser'),
-      width: 140,
     },
     {
       field: 'updateDate',
-      title: $t('system.user.updateTime'),
-      width: 180,
+      minWidth: 170,
       sortable: true,
+      title: $t('system.user.updateTime'),
     },
     {
       align: 'center',
@@ -269,7 +269,7 @@ export function useColumns(
       fixed: 'right',
       slots: { default: 'action' },
       title: $t('system.user.operation'),
-      width: 180,
+      width: 120,
     },
   ];
 }

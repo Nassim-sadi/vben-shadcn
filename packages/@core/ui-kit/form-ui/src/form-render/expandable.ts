@@ -31,6 +31,14 @@ export function useExpandable(props: FormRenderProps) {
     return maxItem - 1 || 1;
   });
 
+  const canCollapse = computed(() => {
+    if (!props.showCollapseButton) return false;
+    const rows = props.collapsedRows ?? 1;
+    return Object.keys(rowMapping.value).some(
+      (row) => Number(row) > rows && (rowMapping.value[Number(row)] ?? 0) > 0,
+    );
+  });
+
   watch(
     [
       () => props.showCollapseButton,
@@ -50,6 +58,8 @@ export function useExpandable(props: FormRenderProps) {
 
   async function calculateRowMapping() {
     if (!props.showCollapseButton) {
+      rowMapping.value = {};
+      isCalculated.value = false;
       return;
     }
 
@@ -89,17 +99,17 @@ export function useExpandable(props: FormRenderProps) {
           break;
         }
       }
-      if (rowStart > (props?.collapsedRows ?? 1)) {
+      if (rowStart <= 0) {
         return;
       }
       rowMapping.value[rowStart] = (rowMapping.value[rowStart] ?? 0) + 1;
-      isCalculated.value = true;
     });
+    isCalculated.value = true;
   }
 
   onMounted(() => {
     void calculateRowMapping();
   });
 
-  return { isCalculated, keepFormItemIndex, wrapperRef };
+  return { canCollapse, isCalculated, keepFormItemIndex, wrapperRef };
 }

@@ -226,6 +226,17 @@ function refreshGrid() {
           :grid-api="gridApi"
         />
       </template>
+      <template #name="{ row }">
+        <div class="flex min-w-0 items-center gap-2">
+          <img
+            v-if="row.deptLogo"
+            :alt="row.name"
+            class="size-5 shrink-0 rounded-sm object-cover"
+            :src="row.deptLogo"
+          />
+          <span class="min-w-0 flex-1 truncate">{{ row.name }}</span>
+        </div>
+      </template>
     </Grid>
   </Page>
 </template>

@@ -7,7 +7,17 @@
     "forgetPassword": "Forget Password",
     "sendingCode": "SMS Code is sending...",
     "codeSentTo": "Code has been sent to {0}",
-    "profile": "Profile"
+    "profile": "Profile",
+    "changePassword": "Change Password",
+    "changePasswordTitle": "Change your password",
+    "changePasswordSubtitle": "Choose a personal password before continuing.",
+    "currentPassword": "Current Password",
+    "currentPasswordRequired": "Please enter your current password.",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "passwordCannotBeDefault": "Password cannot be 123.",
+    "passwordMismatch": "The two passwords do not match."
   },
   "dashboard": {
     "title": "Dashboard",

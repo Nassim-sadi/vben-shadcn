@@ -92,18 +92,54 @@
       "priorCheck": "前置檢查",
       "level": "層級"
     },
-    "city": { "title": "城市管理", "name": "城市" },
-    "color": { "title": "顏色管理", "name": "顏色" },
-    "line": { "title": "產線管理", "name": "產線" },
-    "warehouse": { "title": "倉庫管理", "name": "倉庫" },
-    "fieldEn": { "title": "欄位管理", "name": "欄位" },
-    "site": { "title": "工作站管理", "name": "工作站" },
-    "model": { "title": "機型管理", "name": "機型" },
-    "material": { "title": "物料管理", "name": "物料" },
-    "lineSite": { "title": "產線工作站", "name": "產線工作站" },
-    "lineScanUser": { "title": "掃描使用者", "name": "掃描使用者" },
-    "modelSite": { "title": "機型工作站", "name": "機型工作站" },
-    "userWarehouse": { "title": "使用者倉庫", "name": "使用者倉庫" }
+    "city": {
+      "title": "城市管理",
+      "name": "城市"
+    },
+    "color": {
+      "title": "顏色管理",
+      "name": "顏色"
+    },
+    "line": {
+      "title": "產線管理",
+      "name": "產線"
+    },
+    "warehouse": {
+      "title": "倉庫管理",
+      "name": "倉庫"
+    },
+    "fieldEn": {
+      "title": "欄位管理",
+      "name": "欄位"
+    },
+    "site": {
+      "title": "工作站管理",
+      "name": "工作站"
+    },
+    "model": {
+      "title": "機型管理",
+      "name": "機型"
+    },
+    "material": {
+      "title": "物料管理",
+      "name": "物料"
+    },
+    "lineSite": {
+      "title": "產線工作站",
+      "name": "產線工作站"
+    },
+    "lineScanUser": {
+      "title": "掃描使用者",
+      "name": "掃描使用者"
+    },
+    "modelSite": {
+      "title": "機型工作站",
+      "name": "機型工作站"
+    },
+    "userWarehouse": {
+      "title": "使用者倉庫",
+      "name": "使用者倉庫"
+    }
   },
   "user": {
     "title": "使用者管理",
@@ -139,7 +175,11 @@
     "exportAbortConfirm": "確定要中止匯出嗎？已匯出的進度將遺失。",
     "exportClose": "關閉",
     "exportAborted": "匯出已中止",
-    "exportFailed": "匯出失敗"
+    "exportFailed": "匯出失敗",
+    "resetPassword": "重設密碼",
+    "resetPasswordConfirm": "確定重設 {0} 的密碼？下次登入時會要求變更。",
+    "resetPasswordSuccess": "已重設 {0} 的密碼。",
+    "resettingPassword": "正在重設 {0} 的密碼..."
   },
   "dict": {
     "title": "字典管理",
@@ -174,22 +214,27 @@
     "dataUnderDataError": "字典資料不能嵌套在其他資料下。",
     "codeFormat": "樣式編碼只能包含小寫字母、數字和底線"
   },
-
   "dept": {
     "list": "部門列表",
     "createTime": "建立時間",
     "createUser": "建立人",
     "updateTime": "更新時間",
     "updateUser": "更新人",
+    "deptLogo": "部門圖示",
     "deptName": "部門名稱",
     "deptCode": "部門編碼",
+    "logoHint": "支援 PNG/JPG/WebP/SVG，最大 256KB。",
+    "logoInvalidType": "請上傳圖片檔案。",
+    "logoTooLarge": "圖片大小不可超過 256KB。",
     "order": "排序",
     "name": "部門",
     "operation": "操作",
     "parentDept": "上級部門",
     "remark": "備註",
+    "removeLogo": "移除",
     "status": "狀態",
-    "title": "部門管理"
+    "title": "部門管理",
+    "uploadLogo": "上傳圖示"
   },
   "menu": {
     "list": "選單列表",

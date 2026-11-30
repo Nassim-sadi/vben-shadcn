@@ -8,6 +8,11 @@ export type ApiEnvelope<T> = {
   message?: string | null;
 };
 
+export type LoginData = {
+  accessToken: string;
+  requiresPasswordChange?: boolean;
+};
+
 export type PagedResult<T> = {
   items: T[];
   total: number;
@@ -33,18 +38,33 @@ export class BaseDataClient {
 
   constructor(private readonly request: APIRequestContext) {}
 
-  async login(username = 'admin', password = 'admin@123') {
-    const { body } = await this.raw<{ accessToken: string }>(
-      'POST',
-      '/auth/login',
-      { username, password },
-    );
+  async loginData(
+    username = process.env.MES_API_USERNAME ?? 'admin',
+    password = process.env.MES_API_PASSWORD ?? 'admin@1234',
+  ) {
+    const { body } = await this.raw<LoginData>('POST', '/auth/login', {
+      username,
+      password,
+    });
 
     expect(body, 'login response').not.toBeNull();
     expect(body!.code, body!.message ?? 'login failed').toBe(0);
     expect(body!.data?.accessToken, 'access token').toBeTruthy();
 
-    this.token = body!.data!.accessToken;
+    return body!.data!;
+  }
+
+  async login(
+    username = process.env.MES_API_USERNAME ?? 'admin',
+    password = process.env.MES_API_PASSWORD ?? 'admin@1234',
+  ) {
+    const data = await this.loginData(username, password);
+    this.token = data.accessToken;
+    return data;
+  }
+
+  setToken(token: string) {
+    this.token = token;
   }
 
   async raw<T>(

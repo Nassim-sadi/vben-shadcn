@@ -1,3 +1,4 @@
+import type { AuthApi } from '#/api';
 import type { Recordable, UserInfo } from '@vben/types';
 
 import { ref } from 'vue';
@@ -10,7 +11,13 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 
 import { defineStore } from 'pinia';
 
-import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
+import {
+  changePasswordApi,
+  getAccessCodesApi,
+  getUserInfoApi,
+  loginApi,
+  logoutApi,
+} from '#/api';
 import { $t } from '#/locales';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -33,11 +40,26 @@ export const useAuthStore = defineStore('auth', () => {
     let userInfo: null | UserInfo = null;
     try {
       loginLoading.value = true;
-      const { accessToken } = await loginApi(params);
+      const { accessToken, requiresPasswordChange } = await loginApi(params);
 
       // If accessToken is successfully obtained
       if (accessToken) {
         accessStore.setAccessToken(accessToken);
+
+        // Login succeeded, but the user must choose a personal password first.
+        // The token is restricted to the change-password endpoint.
+        if (requiresPasswordChange) {
+          const username = String(params.username ?? '');
+          sessionStorage.setItem('pendingPasswordChangeUsername', username);
+          accessStore.setAccessCodes([]);
+          accessStore.setIsAccessChecked(false);
+          await router.push({
+            path: '/auth/change-password',
+            query: { username },
+            replace: true,
+          });
+          return { userInfo: null };
+        }
 
         // Get user info and store into accessStore
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
@@ -72,6 +94,21 @@ export const useAuthStore = defineStore('auth', () => {
     return {
       userInfo,
     };
+  }
+
+  /** Changes the password and replaces the restricted token with a normal one. */
+  async function changePassword(params: AuthApi.ChangePasswordParams) {
+    const { accessToken } = await changePasswordApi(params);
+    accessStore.setAccessToken(accessToken);
+    sessionStorage.removeItem('pendingPasswordChangeUsername');
+    accessStore.setIsAccessChecked(false);
+
+    const [info, codes] = await Promise.all([
+      fetchUserInfo(),
+      getAccessCodesApi(),
+    ]);
+    accessStore.setAccessCodes(codes);
+    return info;
   }
 
   const isLoggingOut = ref(false); // Flag indicating logout is in progress, prevents /logout infinite loop.
@@ -120,6 +157,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     $reset,
     authLogin,
+    changePassword,
     fetchUserInfo,
     loginLoading,
     logout,

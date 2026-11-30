@@ -6,53 +6,66 @@ import { toast } from 'vue-sonner';
 
 import { ProfilePasswordSetting, z } from '@vben/common-ui';
 
-const formSchema = computed((): VbenFormSchema[] => {
-  return [
-    {
-      fieldName: 'oldPassword',
-      label: 'Old Password',
-      component: 'VbenInputPassword',
-      componentProps: {
-        placeholder: 'Please enter old password',
-      },
-    },
-    {
-      fieldName: 'newPassword',
-      label: 'New Password',
-      component: 'VbenInputPassword',
-      componentProps: {
-        passwordStrength: true,
-        placeholder: 'Please enter new password',
-      },
-    },
-    {
-      fieldName: 'confirmPassword',
-      label: 'Confirm Password',
-      component: 'VbenInputPassword',
-      componentProps: {
-        passwordStrength: true,
-        placeholder: 'Please enter new password again',
-      },
-      dependencies: {
-        rules(values) {
-          const { newPassword } = values;
-          return z
-            .string({ error: 'Please enter new password again' })
-            .min(1, { message: 'Please enter new password again' })
-            .refine((value) => value === newPassword, {
-              message: 'The two passwords entered are inconsistent',
-            });
-        },
-        triggerFields: ['newPassword'],
-      },
-    },
-  ];
-});
+import { useAuthStore } from '#/store';
+import { $t } from '#/locales';
 
-function handleSubmit() {
-  toast.success('Password changed successfully');
+const authStore = useAuthStore();
+
+const formSchema = computed((): VbenFormSchema[] => [
+  {
+    fieldName: 'oldPassword',
+    label: $t('page.auth.currentPassword'),
+    component: 'VbenInputPassword',
+    componentProps: {
+      placeholder: $t('page.auth.currentPassword'),
+    },
+  },
+  {
+    fieldName: 'newPassword',
+    label: $t('page.auth.newPassword'),
+    component: 'VbenInputPassword',
+    componentProps: {
+      passwordStrength: true,
+      placeholder: $t('page.auth.newPassword'),
+    },
+    rules: z
+      .string()
+      .min(8, { message: $t('page.auth.passwordMinLength') })
+      .refine((value) => value !== '123', {
+        message: $t('page.auth.passwordCannotBeDefault'),
+      }),
+  },
+  {
+    fieldName: 'confirmPassword',
+    label: $t('page.auth.confirmNewPassword'),
+    component: 'VbenInputPassword',
+    componentProps: {
+      placeholder: $t('page.auth.confirmNewPassword'),
+    },
+    dependencies: {
+      rules(values) {
+        return z
+          .string()
+          .min(1, { message: $t('page.auth.confirmNewPassword') })
+          .refine((value) => value === values.newPassword, {
+            message: $t('page.auth.passwordMismatch'),
+          });
+      },
+      triggerFields: ['newPassword'],
+    },
+  },
+]);
+
+async function handleSubmit(values: Record<string, any>) {
+  await authStore.changePassword({
+    confirmPassword: values.confirmPassword,
+    currentPassword: values.oldPassword,
+    newPassword: values.newPassword,
+  });
+  toast.success($t('ui.actionMessage.operationSuccess'));
 }
 </script>
+
 <template>
   <ProfilePasswordSetting
     class="w-1/3"

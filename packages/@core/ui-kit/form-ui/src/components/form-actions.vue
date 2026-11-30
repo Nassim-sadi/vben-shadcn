@@ -6,11 +6,17 @@ import { VbenExpandableArrow } from '@vben-core/shadcn-ui';
 import { cn, isFunction, triggerWindowResize } from '@vben-core/shared/utils';
 
 import { COMPONENT_MAP } from '../config';
+import { injectRenderFormProps } from '../form-render/context';
 import { injectFormProps } from '../use-form-context';
 
 const { $t } = useSimpleLocale();
 
 const [rootProps, form] = injectFormProps();
+const formRenderProps = injectRenderFormProps();
+
+const showCollapseButton = computed(() => {
+  return !!unref(rootProps).showCollapseButton && !!formRenderProps.canCollapse;
+});
 
 const collapsed = defineModel({ default: false });
 
@@ -166,7 +172,7 @@ defineExpose({
 
     <VbenExpandableArrow
       class="ml-[-0.3em]"
-      v-if="rootProps.showCollapseButton"
+      v-if="showCollapseButton"
       v-model:model-value="collapsed"
     >
       <span>{{ collapsed ? $t('expand') : $t('collapse') }}</span>

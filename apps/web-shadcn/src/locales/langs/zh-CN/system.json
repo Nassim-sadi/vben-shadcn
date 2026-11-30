@@ -92,18 +92,54 @@
       "priorCheck": "前置检查",
       "level": "层级"
     },
-    "city": { "title": "城市管理", "name": "城市" },
-    "color": { "title": "颜色管理", "name": "颜色" },
-    "line": { "title": "产线管理", "name": "产线" },
-    "warehouse": { "title": "仓库管理", "name": "仓库" },
-    "fieldEn": { "title": "字段管理", "name": "字段" },
-    "site": { "title": "工位管理", "name": "工位" },
-    "model": { "title": "机型管理", "name": "机型" },
-    "material": { "title": "物料管理", "name": "物料" },
-    "lineSite": { "title": "产线工位", "name": "产线工位" },
-    "lineScanUser": { "title": "扫描用户", "name": "扫描用户" },
-    "modelSite": { "title": "机型工位", "name": "机型工位" },
-    "userWarehouse": { "title": "用户仓库", "name": "用户仓库" }
+    "city": {
+      "title": "城市管理",
+      "name": "城市"
+    },
+    "color": {
+      "title": "颜色管理",
+      "name": "颜色"
+    },
+    "line": {
+      "title": "产线管理",
+      "name": "产线"
+    },
+    "warehouse": {
+      "title": "仓库管理",
+      "name": "仓库"
+    },
+    "fieldEn": {
+      "title": "字段管理",
+      "name": "字段"
+    },
+    "site": {
+      "title": "工位管理",
+      "name": "工位"
+    },
+    "model": {
+      "title": "机型管理",
+      "name": "机型"
+    },
+    "material": {
+      "title": "物料管理",
+      "name": "物料"
+    },
+    "lineSite": {
+      "title": "产线工位",
+      "name": "产线工位"
+    },
+    "lineScanUser": {
+      "title": "扫描用户",
+      "name": "扫描用户"
+    },
+    "modelSite": {
+      "title": "机型工位",
+      "name": "机型工位"
+    },
+    "userWarehouse": {
+      "title": "用户仓库",
+      "name": "用户仓库"
+    }
   },
   "user": {
     "title": "用户管理",
@@ -139,7 +175,11 @@
     "exportAbortConfirm": "确定中止导出吗？已导出的进度将丢失。",
     "exportClose": "关闭",
     "exportAborted": "导出已中止",
-    "exportFailed": "导出失败"
+    "exportFailed": "导出失败",
+    "resetPassword": "重置密码",
+    "resetPasswordConfirm": "确定重置 {0} 的密码？下次登录时会要求修改。",
+    "resetPasswordSuccess": "已重置 {0} 的密码。",
+    "resettingPassword": "正在重置 {0} 的密码..."
   },
   "dict": {
     "title": "字典管理",
@@ -174,22 +214,27 @@
     "dataUnderDataError": "字典数据不能嵌套在其他数据下。",
     "codeFormat": "样式编码只能包含小写字母、数字和下划线"
   },
-
   "dept": {
     "list": "部门列表",
     "createTime": "创建时间",
     "createUser": "创建人",
     "updateTime": "更新时间",
     "updateUser": "更新人",
+    "deptLogo": "部门图标",
     "deptName": "部门名称",
     "deptCode": "部门编码",
+    "logoHint": "支持 PNG/JPG/WebP/SVG，最大 256KB。",
+    "logoInvalidType": "请上传图片文件。",
+    "logoTooLarge": "图片大小不能超过 256KB。",
     "order": "排序",
     "name": "部门",
     "operation": "操作",
     "parentDept": "上级部门",
     "remark": "备注",
+    "removeLogo": "移除",
     "status": "状态",
-    "title": "部门管理"
+    "title": "部门管理",
+    "uploadLogo": "上传图标"
   },
   "menu": {
     "list": "菜单列表",

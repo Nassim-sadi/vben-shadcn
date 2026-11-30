@@ -85,11 +85,8 @@ function onSaved() {
 
 function toInput(row: TranslationRow): SystemTranslationApi.TranslationInput {
   return {
-    displayOrder: row.displayOrder ?? 0,
     fflag: row.fflag,
     langCode: row.langCode,
-    module: row.module,
-    remark: row.remark,
     translationKey: row.translationKey,
     translationValue: row.translationValue,
   };

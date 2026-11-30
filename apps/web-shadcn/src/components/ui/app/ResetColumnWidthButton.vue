@@ -38,7 +38,7 @@ function onResetColumnWidths() {
     :title="$t('ui.actionTitle.resetColumnWidth')"
     @click="onResetColumnWidths"
   >
-    <IconifyIcon class="size-5" icon="lucide:columns-3" />
+    <IconifyIcon class="mr-1.5 size-5" icon="lucide:columns-3" />
     {{ $t('ui.actionTitle.resetColumnWidth') }}
   </Button>
 </template>

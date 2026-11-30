@@ -61,10 +61,17 @@ function getWrapperClass(gridClass?: string) {
 
 const wrapperClass = computed(() => getWrapperClass(props.wrapperClass));
 
-provideFormRenderProps(reactive({ ...toRefs(props), ...useFormLabelWidth() }));
-
 // @ts-expect-error unused
-const { isCalculated, keepFormItemIndex, wrapperRef } = useExpandable(props);
+const { canCollapse, isCalculated, keepFormItemIndex, wrapperRef } =
+  useExpandable(props);
+
+provideFormRenderProps(
+  reactive({
+    ...toRefs(props),
+    ...useFormLabelWidth(),
+    canCollapse,
+  }),
+);
 
 const formFieldSchemas = computed(() => {
   return getFormFieldSchemas(props.schema ?? []);
@@ -104,7 +111,7 @@ const formComponentProps = computed(() => {
 });
 
 const formCollapsed = computed(() => {
-  return props.collapsed && isCalculated.value;
+  return props.collapsed && isCalculated.value && canCollapse.value;
 });
 
 function normalizeFieldSchema(schema: FormFieldSchema, hidden = false) {
@@ -123,8 +130,8 @@ const computedSchema = computed(
 
     (props.schema ?? []).forEach((schema, index) => {
       const hidden =
-        // 折叠状态 & 显示折叠按钮 & 当前索引大于保留索引（分组按一个顶层项计算）
-        props.showCollapseButton && !!formCollapsed.value && keepIndex
+        // 折叠状态 & 可折叠 & 当前索引大于保留索引（分组按一个顶层项计算）
+        canCollapse.value && !!formCollapsed.value && keepIndex
           ? keepIndex <= index
           : false;
 

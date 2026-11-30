@@ -5,6 +5,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SystemDeptApi, SystemUserApi } from '#/api';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import type { Ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useAccess } from '@vben/access';
@@ -22,6 +23,7 @@ import {
   getDeptList,
   getUserExportPage,
   getUserList,
+  resetUserPassword,
   updateUser,
 } from '#/api';
 import {
@@ -42,18 +44,22 @@ const { hasAccessByCodes } = useAccess();
 
 const deptList = ref<SystemDeptApi.SystemDept[]>([]);
 const deptTreeData = computed(() => {
-  const withCodes = (
+  const normalize = (
     nodes: SystemDeptApi.SystemDept[],
   ): SystemDeptApi.SystemDept[] =>
     nodes.map((node) => ({
       ...node,
-      name: node.id ? `${node.name} (${node.id})` : node.name,
-      children: node.children?.length ? withCodes(node.children) : [],
+      icon: node.deptLogo ? undefined : 'lucide:building-2',
+      children: node.children?.length ? normalize(node.children) : [],
     }));
-  return withCodes(deptList.value);
+  return normalize(deptList.value);
 });
 const inputSearchValue = ref('');
 const selectedDeptId = ref<string>('');
+const deptTreeRef = ref();
+const expandedDeptKeys = computed(
+  () => (deptTreeRef.value?.expanded as Ref<Array<number | string>> | undefined)?.value,
+);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -235,6 +241,30 @@ function onDelete(row: SystemUserApi.SystemUser) {
     .catch(() => {
       toast.dismiss(hideLoading);
     });
+}
+
+async function onResetPassword(row: SystemUserApi.SystemUser) {
+  if (
+    !(await confirm(
+      $t('system.user.resetPasswordConfirm', [row.name]),
+      $t('system.user.resetPassword'),
+    ))
+  ) {
+    return;
+  }
+
+  const hideLoading = toast.loading(
+    $t('system.user.resettingPassword', [row.name]),
+  );
+  try {
+    await resetUserPassword(row.userCode);
+    toast.success($t('system.user.resetPasswordSuccess', [row.name]), {
+      id: hideLoading,
+    });
+    onRefresh();
+  } catch {
+    toast.dismiss(hideLoading);
+  }
 }
 
 function onRefresh() {
@@ -446,7 +476,33 @@ async function handleExport() {
           <InputSearch v-model="inputSearchValue" :placeholder="$t('system.user.placeholder')" />
         </div>
         <div class="min-h-0 flex-1 overflow-auto">
-          <Tree label-field="name" value-field="id" allow-clear :tree-data="deptTreeData" :default-expanded-level="2" @select="selectDept" />
+          <Tree
+            ref="deptTreeRef"
+            :default-expanded-level="2"
+            :toggle-all-label="
+              $t(
+                (expandedDeptKeys?.length ?? 0) > 0
+                  ? 'common.collapseAll'
+                  : 'common.expandAll',
+              )
+            "
+            :tree-data="deptTreeData"
+            allow-clear
+            icon-field="icon"
+            label-field="name"
+            value-field="id"
+            @select="selectDept"
+          >
+            <template #node="{ value }">
+              <img
+                v-if="value.deptLogo"
+                :alt="value.name"
+                class="mr-1 size-4 shrink-0 rounded-sm object-cover"
+                :src="value.deptLogo"
+              />
+              <span class="truncate">{{ value.name }}</span>
+            </template>
+          </Tree>
         </div>
       </Card>
 
@@ -470,16 +526,16 @@ async function handleExport() {
           <template #action="{ row }">
             <VbenTableAction :actions="[
               {
-                text: $t('common.detail'),
                 icon: 'lucide:eye',
                 auth: ['SystemUser'],
                 onClick: () => onDetail(row),
+                tooltip: $t('common.detail'),
               },
               {
-                text: $t('common.edit'),
-                icon: 'lucide:edit',
+                icon: 'lucide:square-pen',
                 auth: ['SystemUser:edit'],
                 onClick: () => onEdit(row),
+                tooltip: $t('common.edit'),
               },
             ]" :dropdown-actions="[
                 {
@@ -487,6 +543,12 @@ async function handleExport() {
                   icon: 'lucide:user-check',
                   auth: ['SystemUser:assignRole'],
                   onClick: () => assignRoleModalApi.setData(row).open(),
+                },
+                {
+                  text: $t('system.user.resetPassword'),
+                  icon: 'lucide:key-round',
+                  auth: ['SystemUser:resetPassword'],
+                  onClick: () => onResetPassword(row),
                 },
                 {
                   text: $t('common.delete'),

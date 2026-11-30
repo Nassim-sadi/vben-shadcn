@@ -13,6 +13,7 @@ export namespace SystemDeptApi {
     [key: string]: any;
     children?: SystemDept[];
     deptCode: string;
+    deptLogo?: null | string;
     displayOrder: number;
     id: string;
     name: string;

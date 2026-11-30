@@ -25,6 +25,10 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
   Switch,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
 } from '@vben-core/shadcn-ui';
 
 import { objectOmit } from '@vueuse/core';
@@ -174,15 +178,30 @@ setupVbenVxeTable({
           }
         }
         const presets: Recordable<Recordable<any>> = {
-          delete: {
-            variant: 'link',
-            text: $t('common.delete'),
+          append: {
+            icon: 'lucide:plus',
+            text: $t('system.menu.operationAppend'),
           },
-          edit: {
-            text: $t('common.edit'),
+          delete: {
+            danger: true,
+            icon: 'lucide:trash-2',
+            text: $t('common.delete'),
+            variant: 'ghost',
           },
           detail: {
+            icon: 'lucide:eye',
             text: $t('common.detail'),
+            variant: 'ghost',
+          },
+          edit: {
+            icon: 'lucide:square-pen',
+            text: $t('common.edit'),
+            variant: 'ghost',
+          },
+          reset: {
+            icon: 'lucide:rotate-ccw',
+            text: $t('common.reset'),
+            variant: 'ghost',
           },
         };
         const operations: Array<Recordable<any>> = (
@@ -210,26 +229,47 @@ setupVbenVxeTable({
           })
           .filter((opt) => opt.show !== false);
 
-        /** 去除业务字段，避免以 HTML attribute 形式渲染到 DOM */
         function toButtonProps(opt: Recordable<any>) {
           return objectOmit(opt ?? {}, [
             'auth',
             'code',
             'icon',
+            'iconOnly',
             'name',
             'popConfirm',
             'show',
             'text',
+            'tooltip',
             'variant',
           ]);
         }
 
         function renderBtn(opt: Recordable<any>, listen = true) {
-          return h(
+          const text =
+            typeof opt.text === 'string' && opt.text.trim() ? opt.text : undefined;
+          const tooltip = opt.tooltip ?? text;
+          const iconOnly = opt.iconOnly !== false && !!opt.icon;
+          const content: any[] = [];
+          if (opt.icon) {
+            content.push(h(IconifyIcon, { class: 'size-4', icon: opt.icon }));
+          }
+          if (text && !iconOnly) {
+            content.push(h('span', text));
+          }
+
+          const button = h(
             Button,
             {
-              size: defaultProps.size as any,
-              variant: opt.variant ?? 'link',
+              'aria-label': iconOnly ? tooltip : undefined,
+              class: [
+                iconOnly ? 'px-0' : undefined,
+                opt.danger
+                  ? 'text-destructive hover:text-destructive hover:bg-destructive/10'
+                  : undefined,
+              ],
+              size: iconOnly ? 'icon' : (defaultProps.size as any),
+              title: iconOnly ? tooltip : undefined,
+              variant: opt.variant ?? (iconOnly ? 'ghost' : 'link'),
               ...toButtonProps(opt),
               onClick: listen
                 ? () =>
@@ -240,20 +280,20 @@ setupVbenVxeTable({
                 : undefined,
             },
             {
-              default: () => {
-                const content = [];
-                if (opt.icon) {
-                  content.push(
-                    h(IconifyIcon, { class: 'size-4', icon: opt.icon }),
-                  );
-                }
-                if (opt.text) {
-                  content.push(h('span', opt.text));
-                }
-                return content;
-              },
+              default: () => content,
             },
           );
+
+          if (!iconOnly || !tooltip) {
+            return button;
+          }
+
+          return h(Tooltip, {}, {
+            default: () => [
+              h(TooltipTrigger, { asChild: true }, { default: () => button }),
+              h(TooltipContent, { side: 'top' }, { default: () => tooltip }),
+            ],
+          });
         }
 
         function renderConfirm(opt: Recordable<any>) {
@@ -291,8 +331,10 @@ setupVbenVxeTable({
           return h(
             Button,
             {
-              size: defaultProps.size as any,
-              variant: 'link',
+              'aria-label': menuText,
+              size: menuIcon && !menuText ? 'icon' : (defaultProps.size as any),
+              title: menuText,
+              variant: 'ghost',
             },
             {
               default: () => {
@@ -302,13 +344,15 @@ setupVbenVxeTable({
                     h(IconifyIcon, { class: 'size-4', icon: menuIcon }),
                   );
                 }
-                if (menuText) {
+                if (menuText && !menuIcon) {
                   content.push(h('span', menuText));
                 }
                 return h(
                   'div',
                   { class: 'inline-flex items-center gap-1 leading-none' },
-                  content,
+                  content.length > 0
+                    ? content
+                    : [h(IconifyIcon, { class: 'size-4', icon: 'lucide:ellipsis' })],
                 );
               },
             },
@@ -383,12 +427,19 @@ setupVbenVxeTable({
             : operationRenderStrategies.button;
 
         return h(
-          'div',
+          TooltipProvider,
+          { delayDuration: 200 },
           {
-            class: 'flex table-operations',
-            style: { justifyContent: align },
+            default: () =>
+              h(
+                'div',
+                {
+                  class: 'flex table-operations items-center gap-1',
+                  style: { justifyContent: align },
+                },
+                renderOperations(),
+              ),
           },
-          renderOperations(),
         );
       },
     });

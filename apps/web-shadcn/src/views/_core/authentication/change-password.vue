@@ -1,0 +1,119 @@
+<script lang="ts" setup>
+import type { VbenFormSchema } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import { computed, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { AuthenticationLogin, z } from '@vben/common-ui';
+import { $t } from '@vben/locales';
+import { preferences } from '@vben/preferences';
+
+import { useAuthStore } from '#/store';
+
+defineOptions({ name: 'ChangePassword' });
+
+const authStore = useAuthStore();
+const route = useRoute();
+const router = useRouter();
+const loading = ref(false);
+
+const username = computed(() =>
+  String(
+    route.query.username ??
+      sessionStorage.getItem('pendingPasswordChangeUsername') ??
+      '',
+  ),
+);
+
+const formSchema = computed((): VbenFormSchema[] => [
+  {
+    component: 'VbenInput',
+    componentProps: {
+      disabled: true,
+      placeholder: username.value,
+    },
+    defaultValue: username.value,
+    fieldName: 'username',
+    label: $t('authentication.username'),
+  },
+  {
+    component: 'VbenInputPassword',
+    componentProps: {
+      placeholder: $t('page.auth.currentPassword'),
+    },
+    fieldName: 'currentPassword',
+    label: $t('page.auth.currentPassword'),
+    rules: z
+      .string()
+      .min(1, { message: $t('page.auth.currentPasswordRequired') }),
+  },
+  {
+    component: 'VbenInputPassword',
+    componentProps: {
+      passwordStrength: true,
+      placeholder: $t('page.auth.newPassword'),
+    },
+    fieldName: 'newPassword',
+    label: $t('page.auth.newPassword'),
+    rules: z
+      .string()
+      .min(8, { message: $t('page.auth.passwordMinLength') })
+      .refine((value) => value !== '123', {
+        message: $t('page.auth.passwordCannotBeDefault'),
+      }),
+  },
+  {
+    component: 'VbenInputPassword',
+    componentProps: {
+      placeholder: $t('page.auth.confirmNewPassword'),
+    },
+    dependencies: {
+      rules(values) {
+        return z
+          .string()
+          .min(1, { message: $t('page.auth.confirmNewPassword') })
+          .refine((value) => value === values.newPassword, {
+            message: $t('page.auth.passwordMismatch'),
+          });
+      },
+      triggerFields: ['newPassword'],
+    },
+    fieldName: 'confirmPassword',
+    label: $t('page.auth.confirmNewPassword'),
+  },
+]);
+
+async function onSubmit(values: Recordable<any>) {
+  loading.value = true;
+  try {
+    const info = await authStore.changePassword({
+      confirmPassword: values.confirmPassword,
+      currentPassword: values.currentPassword,
+      newPassword: values.newPassword,
+    });
+    await router.push(info.homePath || preferences.app.defaultHomePath);
+  } catch (error) {
+    console.error('Password change failed:', error);
+  } finally {
+    loading.value = false;
+  }
+}
+</script>
+
+<template>
+  <AuthenticationLogin
+    :form-schema="formSchema"
+    :loading="loading"
+    :show-code-login="false"
+    :show-forget-password="false"
+    :show-qrcode-login="false"
+    :show-register="false"
+    :show-remember-me="false"
+    :show-third-party-login="false"
+    :submit-button-text="$t('page.auth.changePassword')"
+    :sub-title="$t('page.auth.changePasswordSubtitle')"
+    :title="$t('page.auth.changePasswordTitle')"
+    @submit="onSubmit"
+  />
+</template>

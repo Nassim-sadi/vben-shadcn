@@ -81,9 +81,10 @@ export function useColumns(
       dragSort: true,
       field: 'name',
       fixed: 'left',
+      minWidth: 280,
+      slots: { default: 'name' },
       title: $t('system.dept.deptName'),
       treeNode: true,
-      width: 150,
     },
     {
       field: 'deptCode',
@@ -154,7 +155,7 @@ export function useColumns(
       headerAlign: 'center',
       showOverflow: false,
       title: $t('system.dept.operation'),
-      width: 200,
+      width: 140,
     },
   ];
 }

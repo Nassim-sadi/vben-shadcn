@@ -3,9 +3,11 @@ import type { OnActionClickFn, VxeTableGridColumns } from '#/adapter/vxe-table';
 import type { SystemTranslationApi } from '#/api';
 
 import { useAccess } from '@vben/access';
+import { preferences } from '@vben/preferences';
 
 import { z } from '#/adapter/form';
 import { $t } from '#/locales';
+import { getBundledMessage } from '#/locales/defaults';
 
 const F = 'system.translation';
 
@@ -17,11 +19,6 @@ const LANG_OPTIONS = [
   { label: 'English (en-US)', value: 'en-US' },
   { label: '简体中文 (zh-CN)', value: 'zh-CN' },
   { label: '繁體中文 (zh-TW)', value: 'zh-TW' },
-];
-
-const STATUS_OPTIONS = [
-  { label: label('active'), value: 'Y' },
-  { label: label('reset'), value: 'N' },
 ];
 
 export function useTranslationGridFormSchema(): VbenFormSchema[] {
@@ -38,13 +35,12 @@ export function useTranslationGridFormSchema(): VbenFormSchema[] {
     },
     {
       component: 'Input',
-      fieldName: 'module',
-      label: label('module'),
-    },
-    {
-      component: 'Input',
-      fieldName: 'translationKey',
-      label: label('key'),
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+      },
+      fieldName: 'keyword',
+      label: $t('common.search'),
     },
   ];
 }
@@ -62,40 +58,24 @@ function isValidTranslationValue(value: string) {
   return !/\{[^{}]*\}/.test(value.replace(/\{\w+\}/g, ''));
 }
 
-export function useTranslationFormSchema(
-  getTranslationKey: () => string | undefined,
-): VbenFormSchema[] {
+export function useTranslationFormSchema(): VbenFormSchema[] {
   return [
     {
-      component: 'Select',
-      componentProps: {
-        class: 'w-full',
-        options: LANG_OPTIONS,
-      },
-      defaultValue: 'en-US',
+      component: 'Input',
+      componentProps: { disabled: true },
       fieldName: 'langCode',
       label: label('langCode'),
-      rules: 'required',
     },
     {
       component: 'Input',
-      fieldName: 'module',
-      label: label('module'),
-    },
-    {
-      component: 'Input',
-      componentProps: () => ({ disabled: !!getTranslationKey() }),
+      componentProps: { disabled: true },
       fieldName: 'translationKey',
       label: label('key'),
-      rules: z
-        .string()
-        .min(1, label('keyRequired'))
-        .max(300, $t('ui.formRules.maxLength', [label('key'), 300])),
     },
     {
       component: 'Textarea',
       componentProps: {
-        rows: 4,
+        rows: 5,
         showCount: true,
       },
       fieldName: 'translationValue',
@@ -106,43 +86,28 @@ export function useTranslationFormSchema(
         .refine(isValidTranslationValue, label('valueSpecial')),
     },
     {
-      component: 'Select',
-      componentProps: {
-        class: 'w-full',
-        options: STATUS_OPTIONS,
-      },
-      defaultValue: 'Y',
-      fieldName: 'fflag',
-      label: label('status'),
-      rules: 'required',
-    },
-    {
-      component: 'InputNumber',
-      componentProps: {
-        class: 'w-full',
-        min: 0,
-      },
-      defaultValue: 0,
-      fieldName: 'displayOrder',
-      label: label('displayOrder'),
-    },
-    {
       component: 'Textarea',
-      componentProps: {
-        maxLength: 500,
-        rows: 3,
-        showCount: true,
-      },
-      fieldName: 'remark',
-      label: label('remark'),
+      componentProps: { disabled: true, rows: 4 },
+      fieldName: 'defaultValue',
+      label: label('sourceDefault'),
     },
   ];
+}
+
+/** Bundled default rendered in the language the admin is currently browsing. */
+function defaultTextInUi(row: SystemTranslationApi.Translation) {
+  return (
+    getBundledMessage(preferences.app.locale, row.translationKey) ??
+    getBundledMessage('en-US', row.translationKey) ??
+    ''
+  );
 }
 
 export function useTranslationColumns(
   onActionClick: OnActionClickFn<SystemTranslationApi.Translation>,
 ): VxeTableGridColumns<SystemTranslationApi.Translation> {
   const { hasAccessByCodes } = useAccess();
+  const canEdit = () => hasAccessByCodes(['SystemTranslation:edit']);
 
   return [
     {
@@ -151,65 +116,15 @@ export function useTranslationColumns(
       width: 110,
     },
     {
-      field: 'module',
-      title: label('module'),
-      width: 130,
-    },
-    {
-      field: 'translationKey',
+      field: 'defaultValue',
+      formatter: ({ row }) => defaultTextInUi(row),
       minWidth: 280,
-      title: label('key'),
+      title: label('sourceDefault'),
     },
     {
       field: 'translationValue',
-      minWidth: 360,
+      minWidth: 420,
       title: label('value'),
-    },
-    {
-      field: 'source',
-      formatter: ({ row }) =>
-        row.fflag === 'N' ? label('sourceDefault') : label('sourceDb'),
-      title: label('source'),
-      width: 150,
-    },
-    {
-      field: 'fflag',
-      formatter: ({ cellValue }) =>
-        cellValue === 'N' ? label('reset') : label('active'),
-      title: label('status'),
-      width: 120,
-    },
-    {
-      field: 'displayOrder',
-      title: label('displayOrder'),
-      width: 100,
-    },
-    {
-      field: 'remark',
-      minWidth: 160,
-      title: label('remark'),
-    },
-    {
-      field: 'createTime',
-      title: label('createTime'),
-      width: 170,
-    },
-    {
-      field: 'createUserName',
-      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
-      title: label('createUser'),
-      width: 140,
-    },
-    {
-      field: 'updateTime',
-      title: label('updateTime'),
-      width: 170,
-    },
-    {
-      field: 'updateUserName',
-      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
-      title: label('updateUser'),
-      width: 140,
     },
     {
       align: 'center',
@@ -221,13 +136,11 @@ export function useTranslationColumns(
         },
         name: 'CellOperation',
         options: [
-          {
-            code: 'edit',
-            show: () => hasAccessByCodes(['SystemTranslation:edit']),
-          },
+          { code: 'edit', show: canEdit },
           {
             code: 'reset',
-            show: () => hasAccessByCodes(['SystemTranslation:edit']),
+            show: (row: SystemTranslationApi.Translation) =>
+              canEdit() && row.fflag === 'Y',
           },
         ],
       },
@@ -235,7 +148,7 @@ export function useTranslationColumns(
       fixed: 'right',
       showOverflow: false,
       title: label('operation'),
-      width: 200,
+      width: 120,
     },
   ];
 }

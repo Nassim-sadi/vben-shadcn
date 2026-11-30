@@ -28,13 +28,7 @@ export namespace SystemTranslationApi {
 
   export type TranslationInput = Pick<
     Translation,
-    | 'displayOrder'
-    | 'fflag'
-    | 'langCode'
-    | 'module'
-    | 'remark'
-    | 'translationKey'
-    | 'translationValue'
+    'fflag' | 'langCode' | 'translationKey' | 'translationValue'
   >;
 }
 

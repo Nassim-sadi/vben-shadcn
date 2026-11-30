@@ -4,9 +4,12 @@ import { computed } from 'vue';
 
 import { createContext } from '@vben-core/shadcn-ui';
 
-export const [injectRenderFormProps, provideFormRenderProps] = createContext<
-  FormLabelWidthContext & FormRenderProps
->('FormRenderProps');
+export interface FormRenderContext extends FormLabelWidthContext, FormRenderProps {
+  canCollapse?: boolean;
+}
+
+export const [injectRenderFormProps, provideFormRenderProps] =
+  createContext<FormRenderContext>('FormRenderProps');
 
 export const useFormContext = () => {
   const formRenderProps = injectRenderFormProps();

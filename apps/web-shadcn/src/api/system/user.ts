@@ -143,11 +143,17 @@ async function assignUserRole(userCode: string, roleCode: string) {
   return requestClient.post(`/system/user/${userCode}/roles`, { roleCode });
 }
 
+/** Reset a user's password to the default and require a personal password at next login. */
+async function resetUserPassword(userCode: string) {
+  return requestClient.post(`/system/user/${userCode}/reset-password`);
+}
+
 export {
   assignUserRole,
   createUser,
   deleteUser,
   getUserExportPage,
   getUserList,
+  resetUserPassword,
   updateUser,
 };

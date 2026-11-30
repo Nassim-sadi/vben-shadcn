@@ -17,6 +17,13 @@ export namespace AuthApi {
   /** Login interface return value */
   export interface LoginResult {
     accessToken: string;
+    requiresPasswordChange?: boolean;
+  }
+
+  export interface ChangePasswordParams {
+    confirmPassword: string;
+    currentPassword: string;
+    newPassword: string;
   }
 
   export interface RefreshTokenResult {
@@ -38,6 +45,14 @@ export async function loginApi(data: AuthApi.LoginParams) {
   return requestClient.post<AuthApi.LoginResult>('/auth/login', data, {
     withCredentials: true,
   });
+}
+
+/**
+ * Change the current user's password.
+ * Returns a fresh normal token; a restricted token is only accepted here.
+ */
+export async function changePasswordApi(data: AuthApi.ChangePasswordParams) {
+  return requestClient.post<AuthApi.LoginResult>('/auth/change-password', data);
 }
 
 /**

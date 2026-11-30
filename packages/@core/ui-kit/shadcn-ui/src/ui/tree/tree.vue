@@ -460,6 +460,7 @@ defineExpose({
   collapseAll,
   collapseNodes,
   expandAll,
+  expanded,
   expandNodes,
   checkAll,
   unCheckAll,
@@ -505,12 +506,12 @@ defineExpose({
       v-if="treeData.length > 0"
     >
       <div
-        class="flex size-5 flex-1 cursor-pointer items-center"
+        class="flex flex-1 cursor-pointer items-center gap-1"
         @click="() => (expanded?.length > 0 ? collapseAll() : expandAll())"
       >
         <ChevronRight
           :class="{ 'rotate-90': expanded?.length > 0 }"
-          class="text-foreground/80 hover:text-foreground size-4 cursor-pointer transition"
+          class="text-foreground/80 hover:text-foreground size-4 shrink-0 cursor-pointer transition"
         />
         <div class="flex items-center gap-1 item-all-checkbox">
           <Checkbox
@@ -520,7 +521,9 @@ defineExpose({
             @click.stop
             @update:model-value="onSelectAllChange"
           />
-          <span v-if="selectAllLabel">{{ selectAllLabel }}</span>
+          <span v-if="selectAllLabel || toggleAllLabel" class="text-sm">
+            {{ selectAllLabel || toggleAllLabel }}
+          </span>
         </div>
       </div>
     </div>

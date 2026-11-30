@@ -500,7 +500,7 @@ onUnmounted(() => {
           v-show="showSearchForm !== false"
           :class="
             cn(
-              'relative rounded-sm py-3',
+              'relative min-w-0 overflow-x-auto rounded-sm py-3',
               isCompactForm
                 ? isSeparator
                   ? 'pb-8'
