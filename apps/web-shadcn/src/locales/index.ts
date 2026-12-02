@@ -7,18 +7,21 @@ import {
   setupI18n as coreSetup,
   loadLocalesMapFromDir,
 } from '@vben/locales';
-import { preferences } from '@vben/preferences';
+import { setSupportLanguages } from '@vben/constants';
+import { preferences, updatePreferences } from '@vben/preferences';
 
 import dayjs from 'dayjs';
 
 import {
-  clearI18nCache,
-  fetchI18nMessages,
+  BUILTIN_I18N_LANGUAGES,
+  fetchI18nBundle,
+  fetchI18nLanguages,
   fetchI18nVersion,
-  isI18nLanguage,
   readI18nCache,
   writeI18nCache,
-  type I18nMessages,
+  type I18nLanguageOption,
+  type I18nRuntimeMeta,
+  type I18nVersionResponse,
 } from '#/api/i18n';
 
 const modules = import.meta.glob('./langs/**/*.json');
@@ -29,6 +32,9 @@ const localesMap = loadLocalesMapFromDir(
 );
 
 type MessageTree = Record<string, any>;
+
+let activeLanguages: I18nLanguageOption[] = [...BUILTIN_I18N_LANGUAGES];
+let activeDefaultLang = 'en-US';
 
 function cloneMessages(source: unknown): MessageTree {
   return JSON.parse(JSON.stringify(source ?? {})) as MessageTree;
@@ -56,78 +62,233 @@ function setMessagePath(target: MessageTree, key: string, value: string) {
   current[parts.at(-1)!] = value;
 }
 
+function normalizeLanguageOptions(
+  languages: I18nLanguageOption[] | undefined,
+): I18nLanguageOption[] {
+  return (languages ?? [])
+    .filter((language) => Boolean(language?.code))
+    .map((language) => ({
+      code: language.code,
+      label: language.label || language.nativeName || language.code,
+      nativeName: language.nativeName || language.label || language.code,
+    }));
+}
+
+function toRuntimeMeta(
+  lang: string,
+  bundle: {
+    dayjsLocale?: null | string;
+    direction?: null | string;
+    fallbackLang?: null | string;
+  },
+): I18nRuntimeMeta {
+  return {
+    code: lang,
+    dayjsLocale: bundle.dayjsLocale ?? null,
+    direction: bundle.direction === 'rtl' ? 'rtl' : 'ltr',
+    fallbackLang: bundle.fallbackLang ?? null,
+  };
+}
+
+/**
+ * Fetch the enabled language registry before the app renders. If the API is
+ * unavailable, use the last known cache and finally the built-in list.
+ */
+async function loadRuntimeLanguages(): Promise<string> {
+  const cached = readI18nCache();
+  let languages = normalizeLanguageOptions(cached?.languages);
+  let defaultLang = cached?.defaultLang || 'en-US';
+
+  try {
+    const [remoteLanguages, version] = await Promise.all([
+      fetchI18nLanguages(),
+      fetchI18nVersion(),
+    ]);
+
+    const nextLanguages = normalizeLanguageOptions(remoteLanguages);
+    if (nextLanguages.length > 0) {
+      languages = nextLanguages;
+    }
+    defaultLang = version.defaultLang || defaultLang;
+
+    // A changed version invalidates cached DB overrides and runtime metadata.
+    const versionChanged = !cached || cached.version !== version.version;
+    writeI18nCache({
+      bundles: versionChanged ? {} : (cached?.bundles ?? {}),
+      defaultLang,
+      languages,
+      runtime: versionChanged ? {} : (cached?.runtime ?? {}),
+      version: version.version,
+    });
+  } catch (error) {
+    console.warn('[i18n] Unable to load language registry:', error);
+  }
+
+  if (languages.length === 0) {
+    languages = [...BUILTIN_I18N_LANGUAGES];
+  }
+  if (!languages.some((language) => language.code === defaultLang)) {
+    defaultLang = languages[0]?.code || 'en-US';
+  }
+
+  activeLanguages = languages;
+  activeDefaultLang = defaultLang;
+
+  setSupportLanguages(
+    languages.map((language) => ({
+      label: language.label,
+      value: language.code,
+    })),
+  );
+
+  const requested = String(preferences.app.locale || '');
+  const codes = new Set(languages.map((language) => language.code));
+  const resolved = codes.has(requested)
+    ? requested
+    : codes.has(defaultLang)
+      ? defaultLang
+      : codes.has('en-US')
+        ? 'en-US'
+        : languages[0]?.code || 'en-US';
+
+  if (resolved !== requested) {
+    updatePreferences({
+      app: { locale: resolved as SupportedLanguagesType },
+    });
+  }
+
+  return resolved;
+}
+
 /**
  * Bundled JSON is the fallback; DB overrides are merged on top per key.
  * A failed version/bundle request never blocks app startup.
  */
 async function loadMessages(lang: SupportedLanguagesType) {
-  const [appLocaleMessages] = await Promise.all([
-    localesMap[lang]?.(),
-    loadDayjsLocale(lang),
-  ]);
-  const messages = cloneMessages(appLocaleMessages?.default);
-
-  if (!isI18nLanguage(lang)) {
-    return messages;
-  }
+  const langCode = String(lang);
+  let cache = readI18nCache();
+  let versionInfo: I18nVersionResponse | null = null;
 
   try {
-    const version = await fetchI18nVersion();
-    const cache = readI18nCache();
-    let overrides: I18nMessages | undefined =
-      cache?.version === version ? cache.bundles[lang] : undefined;
-
-    if (!overrides) {
-      overrides = await fetchI18nMessages(lang);
-      // Old bundles belong to an older version, so keep only this language.
-      writeI18nCache({ version, bundles: { [lang]: overrides } });
-    }
-
-    for (const [key, value] of Object.entries(overrides)) {
-      setMessagePath(messages, key, value);
+    versionInfo = await fetchI18nVersion();
+    if (!cache || cache.version !== versionInfo.version) {
+      cache = {
+        bundles: {},
+        defaultLang: versionInfo.defaultLang || cache?.defaultLang,
+        languages: cache?.languages,
+        runtime: {},
+        version: versionInfo.version,
+      };
+      writeI18nCache(cache);
     }
   } catch (error) {
-    console.warn('[i18n] Using bundled messages only:', error);
-    clearI18nCache();
+    console.warn('[i18n] Unable to load translation version:', error);
+  }
+
+  let overrides = cache?.bundles?.[langCode];
+  let runtime = cache?.runtime?.[langCode];
+
+  if (!overrides) {
+    try {
+      const bundle = await fetchI18nBundle(langCode);
+      overrides = bundle.messages ?? {};
+      runtime = toRuntimeMeta(langCode, bundle);
+
+      const latest = readI18nCache() ?? cache;
+      if (latest) {
+        latest.version = versionInfo?.version || latest.version || bundle.version;
+        latest.defaultLang =
+          versionInfo?.defaultLang || latest.defaultLang || activeDefaultLang;
+        latest.bundles = { ...latest.bundles, [langCode]: overrides };
+        latest.runtime = { ...latest.runtime, [langCode]: runtime };
+        cache = latest;
+        writeI18nCache(cache);
+      }
+    } catch (error) {
+      console.warn('[i18n] Using bundled messages only:', error);
+    }
+  }
+
+  const fallbackLang =
+    runtime?.fallbackLang ||
+    cache?.defaultLang ||
+    activeDefaultLang ||
+    'en-US';
+  const bundledLang = findBundledLanguage(langCode, fallbackLang);
+  const appLocaleMessages = await localesMap[bundledLang]?.();
+  const messages = cloneMessages(appLocaleMessages?.default);
+
+  const direction = runtime?.direction === 'rtl' ? 'rtl' : 'ltr';
+  document?.documentElement?.setAttribute('dir', direction);
+  document?.documentElement?.setAttribute('lang', langCode);
+
+  await loadDayjsLocale(langCode, runtime?.dayjsLocale);
+
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    setMessagePath(messages, key, value);
   }
 
   return messages;
 }
 
-/**
- * 加载dayjs的语言包
- * @param lang
- */
-async function loadDayjsLocale(lang: SupportedLanguagesType) {
-  let locale;
-  switch (lang) {
-    case 'en-US': {
-      locale = await import('dayjs/locale/en');
-      break;
+function findBundledLanguage(lang: string, fallbackLang: string) {
+  const candidates = [
+    lang,
+    fallbackLang,
+    activeDefaultLang,
+    'en-US',
+    ...activeLanguages.map((language) => language.code),
+  ];
+
+  for (const candidate of candidates) {
+    if (candidate && localesMap[candidate]) {
+      return candidate;
     }
-    case 'zh-CN': {
+  }
+  return 'en-US';
+}
+
+/**
+ * Load a dayjs locale pack. Unknown/custom locales fall back to English,
+ * matching the UI's bundled locale behavior.
+ */
+async function loadDayjsLocale(lang: string, dayjsLocale?: null | string) {
+  const requested = (dayjsLocale || lang || 'en').toLowerCase();
+  let locale;
+
+  switch (requested) {
+    case 'zh-cn':
+    case 'zh_cn':
+    case 'zh-hans': {
       locale = await import('dayjs/locale/zh-cn');
       break;
     }
-    case 'zh-TW': {
+    case 'zh-tw':
+    case 'zh_tw':
+    case 'zh-hant': {
       locale = await import('dayjs/locale/zh-tw');
       break;
     }
-    // 默认使用英语
+    case 'en':
+    case 'en-us':
+    case 'en_us': {
+      locale = await import('dayjs/locale/en');
+      break;
+    }
     default: {
       locale = await import('dayjs/locale/en');
     }
   }
+
   if (locale) {
     dayjs.locale(locale);
-  } else {
-    console.error(`Failed to load dayjs locale for ${lang}`);
   }
 }
 
 async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
+  const defaultLocale = await loadRuntimeLanguages();
   await coreSetup(app, {
-    defaultLocale: preferences.app.locale,
+    defaultLocale: defaultLocale as SupportedLanguagesType,
     loadMessages,
     missingWarn: !import.meta.env.PROD,
     ...options,

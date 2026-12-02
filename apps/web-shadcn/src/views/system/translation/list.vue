@@ -7,38 +7,53 @@ import type {
 } from '#/adapter/vxe-table';
 import type { SystemTranslationApi } from '#/api';
 
-import { toast } from 'vue-sonner';
+import { ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { useAccess } from '@vben/access';
+import { Page } from '@vben/common-ui';
+import { toast } from 'vue-sonner';
 
 import { confirm as vbenConfirm } from '@vben-core/popup-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   clearI18nCache,
-  getTranslationList,
-  updateTranslation,
+  getTranslationMatrix,
+  saveTranslationMatrix,
 } from '#/api';
 import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
-import { useTranslationColumns, useTranslationGridFormSchema } from './data';
-import TranslationForm from './modules/translation-form.vue';
+import {
+  useRuntimeMatrixLanguages,
+  useTranslationMatrixColumns,
+  useTranslationMatrixFormSchema,
+} from './data';
 
-type TranslationRow = SystemTranslationApi.Translation;
+type MatrixRow = SystemTranslationApi.MatrixItem;
 
-const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: TranslationForm,
-  destroyOnClose: true,
-});
+const { hasAccessByCodes } = useAccess();
+const canEdit = () => hasAccessByCodes(['SystemTranslation:edit']);
 
-const columnsFactory = () => useTranslationColumns(onActionClick);
+const languages = ref(useRuntimeMatrixLanguages());
+const columnsFactory = () =>
+  useTranslationMatrixColumns(languages.value, onActionClick, canEdit);
+
+function sameLanguages(
+  left: SystemTranslationApi.MatrixLanguage[],
+  right: SystemTranslationApi.MatrixLanguage[],
+) {
+  return (
+    left.length === right.length &&
+    left.every((language, index) => language.code === right[index]?.code)
+  );
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    collapsed: true,
-    showCollapseButton: true,
-    schema: useTranslationGridFormSchema(),
+    collapsed: false,
+    showCollapseButton: false,
+    schema: useTranslationMatrixFormSchema(languages.value),
     submitOnChange: true,
   },
   gridOptions: {
@@ -48,16 +63,24 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: true },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues: Recordable<any>) =>
-          await getTranslationList({
+        query: async ({ page }, formValues: Recordable<any>) => {
+          const result = await getTranslationMatrix({
             page: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          }),
+          });
+
+          if (!sameLanguages(languages.value, result.languages ?? [])) {
+            languages.value = result.languages ?? [];
+            gridApi.setGridOptions({ columns: columnsFactory() });
+          }
+
+          return result;
+        },
       },
     },
     rowConfig: {
-      keyField: 'id',
+      keyField: 'translationKey',
     },
     toolbarConfig: {
       custom: true,
@@ -66,63 +89,113 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
       zoom: true,
     },
-  } as VxeTableGridOptions<TranslationRow>,
+  } as VxeTableGridOptions<MatrixRow>,
 });
 
-function refreshGrid() {
-  void gridApi.query();
+function toMatrixPayload(row: MatrixRow) {
+  const values: Record<string, null | string> = {};
+  const versions: Record<string, string> = {};
+
+  for (const language of languages.value) {
+    const cell = row.cells?.[language.code];
+    const value = cell?.value ?? '';
+    values[language.code] = value.trim() ? value : null;
+    if (cell?.version) {
+      versions[language.code] = cell.version;
+    }
+  }
+
+  return { translationKey: row.translationKey, values, versions };
 }
 
-function onEdit(row: TranslationRow) {
-  formModalApi.setData(row).open();
+function matrixErrorMessage(error: unknown) {
+  const result = (error as any)?.response?.data?.data as
+    | SystemTranslationApi.MatrixSaveResult
+    | undefined;
+  if (result?.conflicts?.length) {
+    return $t('system.translation.conflict');
+  }
+  const first = result?.errors ? Object.values(result.errors)[0] : undefined;
+  return first || (error instanceof Error ? error.message : '');
 }
 
-function onSaved() {
-  clearI18nCache();
-  toast.success($t('system.translation.savedRefresh'));
-  refreshGrid();
+async function saveRow(row: MatrixRow) {
+  try {
+    const result = await saveTranslationMatrix(toMatrixPayload(row));
+    if (result?.conflicts?.length) {
+      toast.error($t('system.translation.conflict'));
+      return;
+    }
+    const firstError = result?.errors
+      ? Object.values(result.errors)[0]
+      : undefined;
+    if (firstError) {
+      toast.error(firstError);
+      return;
+    }
+
+    clearI18nCache();
+    toast.success($t('system.translation.saved'));
+    // Remove immediate grid reload to preserve unsaved changes in other rows
+  } catch (error) {
+    const message = matrixErrorMessage(error);
+    if (message) {
+      toast.error(message);
+    }
+  }
 }
 
-function toInput(row: TranslationRow): SystemTranslationApi.TranslationInput {
-  return {
-    fflag: row.fflag,
-    langCode: row.langCode,
-    translationKey: row.translationKey,
-    translationValue: row.translationValue,
-  };
-}
-
-async function onReset(row: TranslationRow) {
+async function resetRow(row: MatrixRow) {
   try {
     await vbenConfirm({
       content: $t('system.translation.resetHint'),
-      title: $t('system.translation.reset'),
+      title: $t('system.translation.resetRow'),
     });
   } catch {
     return;
   }
 
+  const values = Object.fromEntries(
+    languages.value.map((language) => [language.code, null]),
+  );
+  const versions = Object.fromEntries(
+    languages.value
+      .map((language) => [
+        language.code,
+        row.cells?.[language.code]?.version,
+      ])
+      .filter((entry): entry is [string, string] => Boolean(entry[1])),
+  );
+
   try {
-    await updateTranslation(row.id, { ...toInput(row), fflag: 'N' });
-    onSaved();
-  } catch {
-    // requestClient surfaces the error toast.
+    await saveTranslationMatrix({
+      translationKey: row.translationKey,
+      values,
+      versions,
+    });
+    clearI18nCache();
+    toast.success($t('system.translation.saved'));
+    await gridApi.query();
+  } catch (error) {
+    const message = matrixErrorMessage(error);
+    if (message) {
+      toast.error(message);
+    }
   }
 }
 
-function onActionClick({ code, row }: OnActionClickParams<TranslationRow>) {
-  if (code === 'edit') {
-    onEdit(row);
+function onActionClick({ code, row }: OnActionClickParams<MatrixRow>) {
+  if (code === 'save') {
+    void saveRow(row);
   } else if (code === 'reset') {
-    void onReset(row);
+    void resetRow(row);
   }
 }
 </script>
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="onSaved" />
-    <Grid :table-title="$t('system.translation.list')">
+    <Grid :table-title="$t('system.translation.matrix')">
       <template #toolbar-tools>
         <ResetColumnWidthButton
           :columns-factory="columnsFactory"

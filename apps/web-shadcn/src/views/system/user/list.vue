@@ -124,13 +124,10 @@ const columnsFactory = () => useColumns(onStatusChange);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    collapsed: false,
-    showCollapseButton: false,
-    // Keep the three filters + actions compact instead of spreading them
-    // across the full grid width (the shared default is 3 x ~400px columns).
-    commonConfig: { labelWidth: 100 },
-    wrapperClass:
-      'grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,240px))]',
+    collapsed: true,
+    commonConfig: {
+      labelClass: 'w-auto justify-start whitespace-nowrap',
+    },
     schema: useGridFormSchema(),
     submitOnChange: true,
   },
@@ -470,8 +467,8 @@ async function handleExport() {
         </div>
       </template>
     </ExportProgressModal>
-    <div class="flex size-full">
-      <Card class="dept-card w-1/6">
+    <div class="flex size-full min-w-0">
+      <Card class="dept-card w-1/6 shrink-0">
         <div class="shrink-0">
           <InputSearch v-model="inputSearchValue" :placeholder="$t('system.user.placeholder')" />
         </div>
@@ -506,7 +503,7 @@ async function handleExport() {
         </div>
       </Card>
 
-      <div class="w-5/6 ml-4">
+      <div class="ml-4 min-w-0 flex-1">
         <Grid :table-title="$t('system.user.list')">
           <template #toolbar-tools>
             <Button v-if="hasAccessByCodes(['SystemUser:create'])" @click="onCreate" class="mr-2">

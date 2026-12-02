@@ -58,6 +58,15 @@ const routes: RouteRecordRaw[] = [
         component: () => import('#/views/system/log/list.vue'),
       },
       {
+        path: 'language',
+        name: 'SystemLanguage',
+        meta: {
+          icon: 'mdi:translate-variant',
+          title: $t('system.language.title'),
+        },
+        component: () => import('#/views/system/language/list.vue'),
+      },
+      {
         path: 'translation',
         name: 'SystemTranslation',
         meta: {

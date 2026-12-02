@@ -124,7 +124,10 @@ const separatorBg = computed(() => {
 const slots: SetupContext['slots'] = useSlots();
 
 const [Form, formApi] = useTableForm({
+  actionLayout: 'inline',
+  actionPosition: 'left',
   compact: true,
+  layout: 'inline',
   handleSubmit: async () => {
     const formValues = await formApi.getValues();
     formApi.setLatestSubmissionValues(toRaw(formValues));
@@ -149,7 +152,7 @@ const [Form, formApi] = useTableForm({
   submitButtonOptions: {
     content: computed(() => $t('common.search')),
   },
-  wrapperClass: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  wrapperClass: 'min-w-0 w-full max-w-full box-border flex-wrap gap-x-3 gap-y-2',
 });
 
 const showTableTitle = computed(() => {
@@ -444,12 +447,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div :class="cn('h-full rounded-md bg-card', className)">
+  <div
+    :class="cn('h-full w-full min-w-0 max-w-full box-border rounded-md bg-card', className)"
+  >
     <VxeGrid
       ref="gridRef"
       :class="
         cn(
-          'p-2',
+          'p-2 w-full min-w-0 max-w-full box-border',
           {
             'pt-0': showToolbar && !formOptions,
           },
@@ -500,7 +505,7 @@ onUnmounted(() => {
           v-show="showSearchForm !== false"
           :class="
             cn(
-              'relative min-w-0 overflow-x-auto rounded-sm py-3',
+              'relative min-w-0 w-full max-w-full box-border overflow-visible rounded-sm py-3',
               isCompactForm
                 ? isSeparator
                   ? 'pb-8'

@@ -6,6 +6,7 @@ import { createContext } from '@vben-core/shadcn-ui';
 
 export interface FormRenderContext extends FormLabelWidthContext, FormRenderProps {
   canCollapse?: boolean;
+  isCalculated?: boolean;
 }
 
 export const [injectRenderFormProps, provideFormRenderProps] =

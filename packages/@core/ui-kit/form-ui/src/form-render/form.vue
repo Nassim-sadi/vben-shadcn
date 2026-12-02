@@ -52,7 +52,7 @@ const emits = defineEmits<{
 function getWrapperClass(gridClass?: string) {
   const cls = ['flex'];
   if (props.layout === 'inline') {
-    cls.push('flex-wrap gap-x-2');
+    cls.push('flex-wrap gap-x-2 gap-y-2');
   } else {
     cls.push(props.compact ? 'gap-x-2' : 'gap-x-4', 'flex-col grid');
   }
@@ -62,7 +62,7 @@ function getWrapperClass(gridClass?: string) {
 const wrapperClass = computed(() => getWrapperClass(props.wrapperClass));
 
 // @ts-expect-error unused
-const { canCollapse, isCalculated, keepFormItemIndex, wrapperRef } =
+const { canCollapse, hiddenExpandKeys, isCalculated, wrapperRef } =
   useExpandable(props);
 
 provideFormRenderProps(
@@ -70,6 +70,7 @@ provideFormRenderProps(
     ...toRefs(props),
     ...useFormLabelWidth(),
     canCollapse,
+    isCalculated,
   }),
 );
 
@@ -124,16 +125,14 @@ function normalizeFieldSchema(schema: FormFieldSchema, hidden = false) {
 
 const computedSchema = computed(
   (): Array<NormalizedFormFieldSchema | NormalizedFormGroupSchema> => {
-    const keepIndex = keepFormItemIndex.value;
     const result: Array<NormalizedFormFieldSchema | NormalizedFormGroupSchema> =
       [];
 
     (props.schema ?? []).forEach((schema, index) => {
-      const hidden =
-        // 折叠状态 & 可折叠 & 当前索引大于保留索引（分组按一个顶层项计算）
-        canCollapse.value && !!formCollapsed.value && keepIndex
-          ? keepIndex <= index
-          : false;
+      const expandKey = isFormGroupSchema(schema)
+        ? (schema.name ?? `group-${index}`)
+        : schema.fieldName;
+      const hidden = formCollapsed.value && hiddenExpandKeys.value.has(expandKey);
 
       if (isFormGroupSchema(schema)) {
         if (schema.hide || schema.children.length === 0) {
@@ -178,6 +177,7 @@ function getGroupWrapperClass(schema: NormalizedFormGroupSchema) {
         <FormGroup
           v-if="isNormalizedFormGroupSchema(cSchema)"
           :content-class="getGroupWrapperClass(cSchema)"
+          :data-expand-key="cSchema.key"
           :hidden="cSchema.hidden"
           :schema="cSchema"
         >
@@ -200,6 +200,7 @@ function getGroupWrapperClass(schema: NormalizedFormGroupSchema) {
           v-else
           v-bind="cSchema"
           :class="cSchema.formItemClass"
+          :data-expand-key="cSchema.fieldName"
           :rules="cSchema.rules"
         >
           <template #default="slotProps">

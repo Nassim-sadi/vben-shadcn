@@ -84,14 +84,20 @@ const triggerClass = computed(
 </script>
 
 <template>
-  <div class="relative">
+  <div class="relative w-full">
     <Select
       :model-value="internalValue"
       :disabled="disabled"
       @update:model-value="onSelect"
     >
-      <SelectTrigger :class="[triggerClass, allowClear ? 'pr-8' : '']">
-        <SelectValue :placeholder="placeholder" />
+      <SelectTrigger
+        :class="[
+          'w-full data-[size=default]:h-10',
+          triggerClass,
+          allowClear && modelValue != null ? 'pr-8' : '',
+        ]"
+      >
+        <SelectValue class="flex-auto truncate text-left" :placeholder="placeholder" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem

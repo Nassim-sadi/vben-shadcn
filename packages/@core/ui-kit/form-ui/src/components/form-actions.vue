@@ -15,8 +15,19 @@ const [rootProps, form] = injectFormProps();
 const formRenderProps = injectRenderFormProps();
 
 const showCollapseButton = computed(() => {
-  return !!unref(rootProps).showCollapseButton && !!formRenderProps.canCollapse;
+  return !!unref(rootProps).showCollapseButton;
 });
+
+// The arrow is rendered in-flow only while measuring, so action width is
+// measured correctly without leaving an empty gap when nothing can collapse.
+const canCollapse = computed(() => !!formRenderProps.canCollapse);
+const isCalculated = computed(() => !!formRenderProps.isCalculated);
+const showExpandArrow = computed(
+  () => showCollapseButton.value && (canCollapse.value || !isCalculated.value),
+);
+const actionLayout = computed(
+  () => unref(rootProps).actionLayout || 'rowEnd',
+);
 
 const collapsed = defineModel({ default: false });
 
@@ -73,7 +84,7 @@ watch(
 
 const actionWrapperClass = computed(() => {
   const props = unref(rootProps);
-  const actionLayout = props.actionLayout || 'rowEnd';
+  const actionLayout = unref(rootProps).actionLayout || 'rowEnd';
   const actionPosition = props.actionPosition || 'right';
 
   const cls = [
@@ -88,7 +99,7 @@ const actionWrapperClass = computed(() => {
 
   switch (actionLayout) {
     case 'newLine': {
-      cls.push('col-span-full');
+      cls.push('col-span-full', 'w-full', 'basis-full');
       break;
     }
     case 'rowEnd': {
@@ -123,7 +134,11 @@ defineExpose({
 });
 </script>
 <template>
-  <div :class="cn(actionWrapperClass)">
+  <div
+    :class="cn(actionWrapperClass)"
+    :data-action-layout="actionLayout"
+    data-expand-key="__actions__"
+  >
     <template v-if="rootProps.actionButtonsReverse">
       <!-- 提交按钮前 -->
       <slot name="submit-before"></slot>
@@ -171,8 +186,13 @@ defineExpose({
     <slot name="expand-before"></slot>
 
     <VbenExpandableArrow
-      class="ml-[-0.3em]"
-      v-if="showCollapseButton"
+      v-if="showExpandArrow"
+      :class="
+        cn(
+          'ml-[-0.3em]',
+          !canCollapse && 'pointer-events-none invisible',
+        )
+      "
       v-model:model-value="collapsed"
     >
       <span>{{ collapsed ? $t('expand') : $t('collapse') }}</span>

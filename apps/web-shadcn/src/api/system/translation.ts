@@ -30,6 +30,45 @@ export namespace SystemTranslationApi {
     Translation,
     'fflag' | 'langCode' | 'translationKey' | 'translationValue'
   >;
+
+  export interface MatrixLanguage {
+    code: string;
+    label: string;
+    nativeName: string;
+  }
+
+  export interface MatrixCell {
+    fflag?: 'N' | 'Y';
+    id?: number;
+    value?: null | string;
+    /** Full-precision updateDate used for optimistic concurrency. */
+    version?: null | string;
+  }
+
+  export interface MatrixItem {
+    cells: Record<string, MatrixCell | null>;
+    displayOrder: number;
+    module?: null | string;
+    translationKey: string;
+  }
+
+  export interface MatrixResponse {
+    items: MatrixItem[];
+    languages: MatrixLanguage[];
+    total: number;
+  }
+
+  export interface MatrixSaveInput {
+    translationKey: string;
+    /** Empty/null means reset to the bundled default. */
+    values: Record<string, null | string>;
+    versions: Record<string, string>;
+  }
+
+  export interface MatrixSaveResult {
+    conflicts: string[];
+    errors: Record<string, string>;
+  }
 }
 
 export async function getTranslationList(params: Recordable<any>) {
@@ -45,6 +84,22 @@ export async function updateTranslation(
 ) {
   return requestClient.put<SystemTranslationApi.Translation>(
     `/system/translation/${id}`,
+    data,
+  );
+}
+
+export async function getTranslationMatrix(params: Recordable<any>) {
+  return requestClient.get<SystemTranslationApi.MatrixResponse>(
+    '/system/translation/matrix',
+    { params },
+  );
+}
+
+export async function saveTranslationMatrix(
+  data: SystemTranslationApi.MatrixSaveInput,
+) {
+  return requestClient.put<SystemTranslationApi.MatrixSaveResult>(
+    '/system/translation/matrix',
     data,
   );
 }

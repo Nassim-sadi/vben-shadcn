@@ -97,6 +97,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       component: 'Input',
       fieldName: 'keyword',
+      formItemClass: 'w-fit min-w-[200px] max-w-full',
       label: $t('system.user.nameCode'),
     },
     {
@@ -107,6 +108,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         class: 'w-full',
       },
       fieldName: 'gender',
+      formItemClass: 'w-fit min-w-[200px] max-w-full',
       label: $t('system.user.gender'),
     },
     {
@@ -119,6 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         ],
       },
       fieldName: 'status',
+      formItemClass: 'w-fit min-w-[200px] max-w-full',
       label: $t('system.user.state'),
     },
   ];

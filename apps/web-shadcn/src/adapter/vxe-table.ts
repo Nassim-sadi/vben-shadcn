@@ -36,6 +36,7 @@ import { objectOmit } from '@vueuse/core';
 import { AlertConfirm, Tag } from '#/components/ui/app';
 import { TABLE } from '#/constants/table';
 import { $t } from '#/locales';
+import { getBundledMessage } from '#/locales/defaults';
 
 setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
@@ -143,6 +144,46 @@ setupVbenVxeTable({
           disabled:
             (props as Recordable<any> | undefined)?.disabled || undefined,
           modelValue: row[column.field] === checkedValue,
+        });
+      },
+    });
+
+    // 单元格渲染：翻译矩阵输入框
+    // 表格配置项可用 cellRender: { name: 'CellTranslationInput', attrs: { langCode } }
+    vxeUI.renderer.add('CellTranslationInput', {
+      renderTableDefault({ attrs }, { row }) {
+        const langCode = String(
+          (attrs as Recordable<any> | undefined)?.langCode ?? '',
+        );
+        if (!langCode) {
+          return '';
+        }
+
+        const cells = (row.cells ??= {}) as Recordable<any>;
+        const cell = cells[langCode] as
+          | { fflag?: string; value?: null | string }
+          | undefined;
+        const bundled =
+          getBundledMessage(langCode, String(row.translationKey ?? '')) ?? '';
+        const placeholder =
+          bundled || $t('system.translation.noOverride');
+
+        function onInput(event: Event) {
+          const target = event.target as HTMLInputElement;
+          const next = cells[langCode] ?? {};
+          next.value = target.value;
+          cells[langCode] = next;
+          row.__matrixDirty = true;
+          target.classList.add('border-primary');
+        }
+
+        return h('input', {
+          class:
+            'h-8 w-full min-w-48 rounded-md border border-input bg-background px-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary',
+          onInput,
+          placeholder,
+          title: bundled ? `${$t('system.translation.sourceDefault')}: ${bundled}` : placeholder,
+          value: cell?.value ?? '',
         });
       },
     });

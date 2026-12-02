@@ -167,7 +167,16 @@
   margin-left: 0;
 }
 
+.vxe-grid--form-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
 .vxe-grid--layout-header-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   overflow: visible;
 }
 

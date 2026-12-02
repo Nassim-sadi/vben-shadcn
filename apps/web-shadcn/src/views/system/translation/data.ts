@@ -3,6 +3,7 @@ import type { OnActionClickFn, VxeTableGridColumns } from '#/adapter/vxe-table';
 import type { SystemTranslationApi } from '#/api';
 
 import { useAccess } from '@vben/access';
+import { getSupportLanguages } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
 import { z } from '#/adapter/form';
@@ -101,6 +102,115 @@ function defaultTextInUi(row: SystemTranslationApi.Translation) {
     getBundledMessage('en-US', row.translationKey) ??
     ''
   );
+}
+
+export function useRuntimeMatrixLanguages(): SystemTranslationApi.MatrixLanguage[] {
+  return getSupportLanguages().map((language) => ({
+    code: String(language.value),
+    label: language.label || String(language.value),
+    nativeName: language.label || String(language.value),
+  }));
+}
+
+export function useTranslationMatrixFormSchema(
+  languages: SystemTranslationApi.MatrixLanguage[],
+): VbenFormSchema[] {
+  return [
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+        placeholder: label('key'),
+      },
+      fieldName: 'keyword',
+      label: $t('common.search'),
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+        placeholder: label('module'),
+      },
+      fieldName: 'module',
+      label: label('module'),
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+        options: languages.map((language) => ({
+          label: `${language.label} (${language.code})`,
+          value: language.code,
+        })),
+      },
+      fieldName: 'missingInLang',
+      label: label('missingInLang'),
+    },
+  ];
+}
+
+export function useTranslationMatrixColumns(
+  languages: SystemTranslationApi.MatrixLanguage[],
+  onActionClick: OnActionClickFn<SystemTranslationApi.MatrixItem>,
+  canEdit: () => boolean,
+): VxeTableGridColumns<SystemTranslationApi.MatrixItem> {
+  return [
+    {
+      field: 'translationKey',
+      fixed: 'left',
+      minWidth: 300,
+      title: label('key'),
+    },
+    {
+      field: 'module',
+      title: label('module'),
+      width: 120,
+    },
+    ...languages.map((language) => ({
+      cellRender: {
+        attrs: { langCode: language.code },
+        name: 'CellTranslationInput',
+      },
+      field: language.code,
+      minWidth: 260,
+      title: language.nativeName
+        ? `${language.label} (${language.code})`
+        : `${language.label} (${language.code})`,
+    })),
+    {
+      align: 'center',
+      cellRender: {
+        attrs: {
+          nameField: 'translationKey',
+          nameTitle: label('name'),
+          onClick: onActionClick,
+        },
+        name: 'CellOperation',
+        options: [
+          {
+            code: 'save',
+            icon: 'lucide:save',
+            show: canEdit,
+            text: label('save'),
+          },
+          {
+            code: 'reset',
+            icon: 'lucide:rotate-ccw',
+            show: canEdit,
+            text: label('resetRow'),
+          },
+        ],
+      },
+      field: 'operation',
+      fixed: 'right',
+      showOverflow: false,
+      title: label('operation'),
+      width: 150,
+    },
+  ];
 }
 
 export function useTranslationColumns(
