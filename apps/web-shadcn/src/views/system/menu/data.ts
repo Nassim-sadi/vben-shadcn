@@ -120,10 +120,12 @@ export function useColumns(
           // },
           {
             code: 'edit',
+            iconColor: 'orange',
             show: () => hasAccessByCodes(['SystemMenu:edit']),
           },
           {
             code: 'delete',
+            iconColor: 'red',
             show: () => hasAccessByCodes(['SystemMenu:delete']),
           },
         ],

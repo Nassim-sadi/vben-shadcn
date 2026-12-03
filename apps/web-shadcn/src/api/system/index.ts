@@ -4,5 +4,6 @@ export * from './language';
 export * from './log';
 export * from './menu';
 export * from './role';
+export * from './setting';
 export * from './translation';
 export * from './user';

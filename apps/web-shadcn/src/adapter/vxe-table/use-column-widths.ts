@@ -43,6 +43,61 @@ function writeSavedWidths(
   }
 }
 
+function measureHeaderWidth(cellEl: Element): number {
+  const scrollWidth = (cellEl as HTMLElement).scrollWidth;
+  const rectWidth = cellEl.getBoundingClientRect().width;
+  return Math.ceil(scrollWidth || rectWidth);
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function applyMeasuredDefaults(
+  gridApi: any,
+  columns: Array<any> | undefined,
+  storageKey: string,
+): Array<any> {
+  if (typeof document === 'undefined') return columns ?? [];
+  const root = gridApi?.grid?.$el as HTMLElement | undefined;
+  if (!root || !Array.isArray(columns)) return columns ?? [];
+
+  const saved = readSavedWidths(storageKey);
+  const headerCols = root.querySelectorAll('.vxe-header--column');
+  if (!headerCols.length) return columns;
+
+  const measured = new Map<string, number>();
+  headerCols.forEach((headerCol, index) => {
+    const colid = headerCol.getAttribute('data-colid');
+    const cell = headerCol.querySelector('.vxe-cell');
+    if (!cell) return;
+    const width = measureHeaderWidth(cell);
+    if (colid) {
+      measured.set(colid, width);
+    } else {
+      measured.set(`__index_${index}`, width);
+    }
+  });
+
+  let changed = false;
+  const next = columns.map((column, index) => {
+    const field = column?.field;
+    if (!field) return column;
+    if (saved[field] !== undefined) return column;
+    if (typeof column?.width === 'number') return column;
+    const colid = column?.id != null ? String(column.id) : undefined;
+    const width =
+      (colid && measured.get(colid)) ?? measured.get(`__index_${index}`);
+    if (typeof width !== 'number') return column;
+    const minWidth = clamp(width, 80, 400);
+    if (minWidth === column?.minWidth) return column;
+    changed = true;
+    return { ...column, minWidth };
+  });
+
+  return changed ? next : columns;
+}
+
 /**
  * Persist vxe-table column widths to localStorage, keyed by route path.
  *
@@ -93,6 +148,10 @@ export function useTableColumnWidths() {
   }
 
   return {
+    applyMeasuredDefaults: (
+      gridApi: any,
+      columns: Array<any> | undefined,
+    ) => applyMeasuredDefaults(gridApi, columns, storageKey.value),
     applySavedWidths,
     handleResize,
     resetWidths,

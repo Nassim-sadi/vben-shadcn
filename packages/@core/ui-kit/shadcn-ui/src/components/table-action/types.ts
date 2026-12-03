@@ -30,6 +30,8 @@ export interface ActionItem {
   class?: any;
   /** 危险操作（红色文字） */
   danger?: boolean;
+  /** 警告操作（橙色文字） */
+  warning?: boolean;
   /** 是否禁用 */
   disabled?: boolean;
   /** 图标组件 */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ExtendedFormApi, VbenFormProps, VbenFormSlots } from './types';
 
-import { nextTick, onMounted, readonly, watch } from 'vue';
+import { computed, nextTick, onMounted, readonly, watch } from 'vue';
 
 import { useForwardPriorityValues } from '@vben-core/composables';
 import { get, isEqual } from '@vben-core/shared/utils';
@@ -41,6 +41,32 @@ if (!formApi) {
 const state = formApi.useStore();
 
 const forward = useForwardPriorityValues(props, state);
+
+// These options belong to VbenForm/FormActions and are not native form props.
+// Passing them to the renderer makes Vue stringify object values as HTML attrs.
+const FORM_API_ONLY_PROPS = new Set([
+  'actionButtonsReverse',
+  'actionLayout',
+  'actionPosition',
+  'actionWrapperClass',
+  'changeDebouncedTime',
+  'codec',
+  'formApi',
+  'handleCollapsedChange',
+  'handleReset',
+  'handleSubmit',
+  'handleValuesChange',
+  'resetButtonOptions',
+  'showDefaultActions',
+  'submitButtonOptions',
+]);
+const formRenderProps = computed(() =>
+  Object.fromEntries(
+    Object.entries(forward.value).filter(
+      ([key]) => !FORM_API_ONLY_PROPS.has(key),
+    ),
+  ),
+);
 
 const componentRefMap = new Map<string, unknown>();
 
@@ -118,7 +144,7 @@ watch(values, (currentValues, previousValues) => {
 <template>
   <Form
     @keydown.enter="handleKeyDownEnter"
-    v-bind="forward"
+    v-bind="formRenderProps"
     :collapsed="state?.collapsed"
     :component-bind-event-map="COMPONENT_BIND_EVENT_MAP"
     :component-map="COMPONENT_MAP"

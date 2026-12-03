@@ -46,6 +46,11 @@ async function onSubmit(params: Recordable<any>) {
 
 <template>
   <AuthenticationLogin
+    :show-code-login="false"
+    :show-forget-password="false"
+    :show-qrcode-login="false"
+    :show-register="false"
+    :show-third-party-login="false"
     :form-schema="formSchema"
     :loading="authStore.loginLoading"
     @submit="onSubmit"

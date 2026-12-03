@@ -11,17 +11,15 @@ import { getLogList } from '#/api';
 import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
+import { useTableFilters } from '#/composables/useTableFilters';
 import { useLogColumns, useLogGridFormSchema } from './data';
 
 const columnsFactory = () => useLogColumns();
 
+const { formOptions } = useTableFilters({ getSchema: useLogGridFormSchema });
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    collapsed: true,
-    showCollapseButton: true,
-    schema: useLogGridFormSchema(),
-    submitOnChange: true,
-  },
+  formOptions,
   gridOptions: {
     columns: columnsFactory(),
     height: 'auto',

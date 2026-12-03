@@ -61,7 +61,7 @@ export function useSchema(): VbenFormSchema[] {
       rules: z
         .string()
         .max(50, $t('ui.formRules.maxLength', [$t('system.dept.remark'), 50]))
-        .optional(),
+        .nullish(),
     },
   ];
 }
@@ -140,9 +140,10 @@ export function useColumns(
             text: $t('system.menu.operationAppend'),
             show: () => hasAccessByCodes(['SystemDept:create']),
           },
-          { code: 'edit', show: () => hasAccessByCodes(['SystemDept:edit']) },
+          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['SystemDept:edit']) },
           {
-            code: 'delete', // 默认的删除按钮
+            code: 'delete',
+            iconColor: 'red', // 默认的删除按钮
             disabled: (row: SystemDeptApi.SystemDept) => {
               return !!(row.children && row.children.length > 0);
             },

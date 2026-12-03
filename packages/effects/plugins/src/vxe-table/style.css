@@ -55,8 +55,6 @@
   --vxe-ui-font-primary-lighten-color: hsl(var(--primary) / 60%);
   --vxe-ui-font-primary-darken-color: hsl(var(--primary));
 
-  height: auto !important;
-
   /* --vxe-ui-table-fixed-scrolling-box-shadow-color: rgb(0 0 0 / 80%); */
 }
 
@@ -180,6 +178,22 @@
   overflow: visible;
 }
 
+.vxe-grid--table-container,
+.vxe-grid--layout-body-wrapper,
+.vxe-grid--layout-body-content-wrapper,
+.vxe-grid--table-wrapper {
+  min-height: 0;
+}
+
+.vxe-grid--table-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.vxe-grid--table-wrapper > .vxe-table {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 .vxe-grid--layout-body-content-wrapper {
   overflow: hidden;
 }

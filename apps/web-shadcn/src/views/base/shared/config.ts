@@ -208,10 +208,12 @@ function operationColumn(
       options: [
         {
           code: 'edit',
+          iconColor: 'orange',
           show: () => hasAccessByCodes([`${permission}:edit`]),
         },
         {
           code: 'delete',
+          iconColor: 'red',
           popConfirm: false,
           show: () => hasAccessByCodes([`${permission}:delete`]),
         },

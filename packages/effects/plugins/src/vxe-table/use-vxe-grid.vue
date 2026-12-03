@@ -219,6 +219,10 @@ const options = computed(() => {
   );
   const mergedOptions: VxeTableGridProps = cloneDeep(rawMergedOptions);
 
+  if (mergedOptions.height === 'auto') {
+    mergedOptions.height = '100%';
+  }
+
   // Keep the columns/data references stable when unrelated reactive options
   // change. Otherwise VXE reloads the columns and loses its initialized sort
   // state, and a cloned data array would make VXE overwrite the data set via
@@ -435,6 +439,14 @@ const isCompactForm = computed(() => {
   return formApi.getState()?.compact;
 });
 
+watch(showSearchForm, async (show, previousShow) => {
+  if (show === previousShow) {
+    return;
+  }
+
+  await nextTick();
+  gridRef.value?.recalculate();
+});
 onMounted(() => {
   props.api?.mount?.(gridRef.value, formApi);
   init();
@@ -454,7 +466,7 @@ onUnmounted(() => {
       ref="gridRef"
       :class="
         cn(
-          'p-2 w-full min-w-0 max-w-full box-border',
+          'p-2 h-full min-h-0 w-full min-w-0 max-w-full box-border',
           {
             'pt-0': showToolbar && !formOptions,
           },

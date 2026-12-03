@@ -9,11 +9,13 @@ export function useLogGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'menuCode',
       label: $t('system.log.menuCode'),
     },
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'createUserCode',
       label: $t('system.log.userCode'),
     },

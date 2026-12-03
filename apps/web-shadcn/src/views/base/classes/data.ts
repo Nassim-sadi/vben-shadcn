@@ -19,11 +19,13 @@ export function useClassesGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'name',
       label: $t('system.classes.name'),
     },
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'code',
       label: $t('system.classes.code'),
     },
@@ -31,6 +33,7 @@ export function useClassesGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
+        class: 'w-full',
         options: getStatusOptions(),
       },
       fieldName: 'status',
@@ -105,7 +108,7 @@ export function useClassesFormSchema(): VbenFormSchema[] {
       rules: z
         .string()
         .max(100, $t('ui.formRules.maxLength', [$t('system.classes.remark'), 100]))
-        .optional(),
+        .nullish(),
     },
   ];
 }
@@ -188,9 +191,10 @@ export function useClassesColumns(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', show: () => hasAccessByCodes(['BaseClasses:edit']) },
+          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['BaseClasses:edit']) },
           {
             code: 'delete',
+            iconColor: 'red',
             popConfirm: false,
             show: () => hasAccessByCodes(['BaseClasses:delete']),
           },

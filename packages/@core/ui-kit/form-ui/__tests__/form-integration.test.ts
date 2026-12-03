@@ -104,6 +104,29 @@ describe('useVbenForm integration', () => {
     });
   });
 
+  it('does not leak Vben API props onto the native form element', async () => {
+    const [Form] = useVbenForm({
+      actionWrapperClass: { 'gap-2': true },
+      resetButtonOptions: { content: 'Reset' },
+      schema: [],
+      showDefaultActions: false,
+      submitButtonOptions: { content: 'Save' },
+    });
+    const wrapper = mount(Form, { attrs: { class: 'settings-form' } });
+    wrappers.push(wrapper);
+    await flushPromises();
+
+    const form = wrapper.get('form');
+    expect(form.classes()).toContain('settings-form');
+    for (const attribute of [
+      'formapi',
+      'actionwrapperclass',
+      'submitbuttonoptions',
+      'resetbuttonoptions',
+    ]) {
+      expect(form.attributes()).not.toHaveProperty(attribute);
+    }
+  });
   it('filters native zod formats from nested default extraction', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const [Form, formApi] = useVbenForm({

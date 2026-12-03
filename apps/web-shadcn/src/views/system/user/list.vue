@@ -494,7 +494,7 @@ async function handleExport() {
               <img
                 v-if="value.deptLogo"
                 :alt="value.name"
-                class="mr-1 size-4 shrink-0 rounded-sm object-cover"
+                class="mr-1 size-5 shrink-0 rounded-sm object-cover"
                 :src="value.deptLogo"
               />
               <span class="truncate">{{ value.name }}</span>
@@ -533,6 +533,7 @@ async function handleExport() {
                 auth: ['SystemUser:edit'],
                 onClick: () => onEdit(row),
                 tooltip: $t('common.edit'),
+                warning: true,
               },
             ]" :dropdown-actions="[
                 {

@@ -17,6 +17,7 @@ import { Button } from '@vben-core/shadcn-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteBase, getBaseList } from '#/api';
 import { ResetColumnWidthButton } from '#/components/ui/app';
+import { useTableFilters } from '#/composables/useTableFilters';
 import { $t } from '#/locales';
 
 import BaseForm from './BaseForm.vue';
@@ -41,13 +42,10 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const columnsFactory = () => config.columns(onActionClick);
 
+const { formOptions } = useTableFilters({ getSchema: config.search });
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    collapsed: true,
-    showCollapseButton: true,
-    schema: config.search(),
-    submitOnChange: true,
-  },
+  formOptions,
   gridOptions: {
     columns: columnsFactory(),
     height: 'auto',

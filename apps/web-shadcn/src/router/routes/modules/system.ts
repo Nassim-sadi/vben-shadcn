@@ -75,6 +75,15 @@ const routes: RouteRecordRaw[] = [
         },
         component: () => import('#/views/system/translation/list.vue'),
       },
+      {
+        path: 'setting',
+        name: 'SystemSetting',
+        meta: {
+          icon: 'mdi:cog-outline',
+          title: $t('system.setting.title'),
+        },
+        component: () => import('#/views/system/setting/list.vue'),
+      },
     ],
   },
 ];

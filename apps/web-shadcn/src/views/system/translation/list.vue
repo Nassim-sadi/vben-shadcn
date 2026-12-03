@@ -7,7 +7,8 @@ import type {
 } from '#/adapter/vxe-table';
 import type { SystemTranslationApi } from '#/api';
 
-import { ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
+import { onBeforeRouteLeave } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
@@ -24,6 +25,7 @@ import {
 import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
+import { useTableFilters } from '#/composables/useTableFilters';
 import {
   useRuntimeMatrixLanguages,
   useTranslationMatrixColumns,
@@ -36,8 +38,16 @@ const { hasAccessByCodes } = useAccess();
 const canEdit = () => hasAccessByCodes(['SystemTranslation:edit']);
 
 const languages = ref(useRuntimeMatrixLanguages());
+const originalCells = ref(new Map<string, string>());
+/** Page currently rendered in the grid. Updated only after a successful load. */
+const loadedPage: { currentPage: number; pageSize: number } = {
+  currentPage: 1,
+  pageSize: 20,
+};
+let lastResult: SystemTranslationApi.MatrixResponse | undefined;
+let pageChangeConfirming = false;
 const columnsFactory = () =>
-  useTranslationMatrixColumns(languages.value, onActionClick, canEdit);
+  useTranslationMatrixColumns(languages.value, onActionClick, canEdit, isRowDirty);
 
 function sameLanguages(
   left: SystemTranslationApi.MatrixLanguage[],
@@ -49,31 +59,63 @@ function sameLanguages(
   );
 }
 
+const { formOptions } = useTableFilters({
+  getSchema: () => useTranslationMatrixFormSchema(languages.value),
+  collapsed: false,
+  showCollapseButton: false,
+});
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    collapsed: false,
-    showCollapseButton: false,
-    schema: useTranslationMatrixFormSchema(languages.value),
-    submitOnChange: true,
-  },
+  formOptions,
   gridOptions: {
     columns: columnsFactory(),
     height: 'auto',
     keepSource: true,
-    pagerConfig: { enabled: true },
+    pagerConfig: { enabled: true, pageSize: 20 },
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues: Recordable<any>) => {
+          const pageChanged =
+            page.currentPage !== loadedPage.currentPage ||
+            page.pageSize !== loadedPage.pageSize;
+
+          if (pageChanged && hasAnyDirtyRows()) {
+            // A pager click already updated the pager state. Ask before
+            // replacing the grid data so edits are never discarded silently.
+            if (pageChangeConfirming) {
+              return currentRowsResult();
+            }
+            pageChangeConfirming = true;
+            const confirmed = await confirmDiscardEdits();
+            pageChangeConfirming = false;
+            if (!confirmed) {
+              await gridApi.grid?.setCurrentPage(loadedPage.currentPage);
+              await gridApi.grid?.setPageSize(loadedPage.pageSize);
+              return currentRowsResult();
+            }
+          }
+
           const result = await getTranslationMatrix({
             page: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
           });
 
+          loadedPage.currentPage = page.currentPage;
+          loadedPage.pageSize = page.pageSize;
+          lastResult = result;
+
           if (!sameLanguages(languages.value, result.languages ?? [])) {
             languages.value = result.languages ?? [];
             gridApi.setGridOptions({ columns: columnsFactory() });
           }
+
+          originalCells.value = new Map(
+            (result.items ?? []).map((row: MatrixRow) => [
+              row.translationKey,
+              JSON.stringify(row.cells ?? {}),
+            ]),
+          );
 
           return result;
         },
@@ -91,6 +133,43 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<MatrixRow>,
 });
+
+function isRowDirty(row: MatrixRow) {
+  const original = originalCells.value.get(row.translationKey);
+  if (original === undefined) return false;
+  return original !== JSON.stringify(row.cells ?? {});
+}
+
+function allRows(): MatrixRow[] {
+  return (gridApi.grid?.getTableData()?.fullData ?? []) as MatrixRow[];
+}
+
+function hasAnyDirtyRows() {
+  return allRows().some((row) => isRowDirty(row));
+}
+
+/** Keeps the current grid data when a page change is cancelled. */
+function currentRowsResult(): SystemTranslationApi.MatrixResponse {
+  const items = allRows();
+  return {
+    items,
+    languages: lastResult?.languages ?? languages.value,
+    total: lastResult?.total ?? items.length,
+  };
+}
+
+/** Returns true only when the user confirms discarding unsaved edits. */
+async function confirmDiscardEdits() {
+  try {
+    await vbenConfirm({
+      content: $t('system.translation.unsavedConfirm'),
+      title: $t('system.translation.unsavedTitle'),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function toMatrixPayload(row: MatrixRow) {
   const values: Record<string, null | string> = {};
@@ -136,7 +215,10 @@ async function saveRow(row: MatrixRow) {
 
     clearI18nCache();
     toast.success($t('system.translation.saved'));
-    // Remove immediate grid reload to preserve unsaved changes in other rows
+    originalCells.value.set(
+      row.translationKey,
+      JSON.stringify(row.cells ?? {}),
+    );
   } catch (error) {
     const message = matrixErrorMessage(error);
     if (message) {
@@ -191,6 +273,26 @@ function onActionClick({ code, row }: OnActionClickParams<MatrixRow>) {
     void resetRow(row);
   }
 }
+
+onBeforeRouteLeave(() => {
+  if (!hasAnyDirtyRows()) return true;
+  return confirmDiscardEdits();
+});
+
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (hasAnyDirtyRows()) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('beforeunload', handleBeforeUnload);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', handleBeforeUnload);
+});
 </script>
 
 <template>

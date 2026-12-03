@@ -212,19 +212,20 @@ const [TypeGrid, typeGridApi] = useVbenVxeGrid({
 });
 
 const [DataGrid, dataGridApi] = useVbenVxeGrid({
+  separator: false,
   formOptions: {
-    actionLayout: 'newLine',
-    actionWrapperClass: 'pb-1',
+    actionLayout: 'inline',
+    actionPosition: 'left',
     collapsed: true,
     commonConfig: {
       formItemClass: 'pb-1',
-      labelClass: 'whitespace-nowrap',
-      labelWidth: 130,
+      labelWidth: 'auto',
+      labelClass: 'w-auto! whitespace-nowrap pr-2',
     },
     schema: useDataSearchFormSchema(),
     showCollapseButton: true,
     submitOnChange: true,
-    wrapperClass: 'grid-cols-1 md:grid-cols-2',
+    wrapperClass: 'items-center',
   },
   gridEvents: {
     rowDragend: onDataRowDragEnd,
@@ -553,3 +554,10 @@ async function onDeleteData(row: DataRow) {
     </DataGrid>
   </ColPage>
 </template>
+
+<style>
+/* Match filter action button height (h-8) to the h-10 inputs */
+.vxe-grid--form-wrapper [data-expand-key="__actions__"] button {
+  height: 2.5rem;
+}
+</style>

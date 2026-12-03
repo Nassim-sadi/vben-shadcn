@@ -4,7 +4,7 @@ import type { Recordable } from '@vben/types';
 
 import type { ComponentPropsMap, ComponentType } from './component';
 
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, nextTick, onMounted } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { VbenTableAction as VbenTableActionCore } from '@vben/common-ui';
@@ -303,9 +303,15 @@ setupVbenVxeTable({
             {
               'aria-label': iconOnly ? tooltip : undefined,
               class: [
-                iconOnly ? 'px-0' : undefined,
+                iconOnly ? 'px-1' : undefined,
                 opt.danger
                   ? 'text-destructive hover:text-destructive hover:bg-destructive/10'
+                  : undefined,
+                opt.iconColor === 'orange'
+                  ? 'text-orange-500 hover:bg-orange-100'
+                  : undefined,
+                opt.iconColor === 'red'
+                  ? 'text-red-500 hover:bg-red-100'
                   : undefined,
               ],
               size: iconOnly ? 'icon' : (defaultProps.size as any),
@@ -517,6 +523,8 @@ export const useVbenVxeGrid = <
 
   const columnWidths = useTableColumnWidths();
 
+  let finalColumns: Array<any> | undefined;
+
   if (options) {
     if (options.gridOptions) {
       const gridOptions = options.gridOptions;
@@ -524,6 +532,7 @@ export const useVbenVxeGrid = <
         const persisted = columnWidths.applySavedWidths(
           gridOptions.columns as any,
         );
+        finalColumns = persisted;
         (gridOptions as any).columns = persisted;
       }
     }
@@ -533,9 +542,33 @@ export const useVbenVxeGrid = <
     };
   }
 
-  return useGrid<T, ComponentType, ComponentPropsMap, TFormValues, TSubmitValues>(
-    ...rest,
-  );
+  const [gridComponent, gridApi] = useGrid<
+    T,
+    ComponentType,
+    ComponentPropsMap,
+    TFormValues,
+    TSubmitValues
+  >(...rest);
+
+  onMounted(async () => {
+    await nextTick();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const measured = columnWidths.applyMeasuredDefaults(gridApi, finalColumns);
+    if (measured && measured !== finalColumns) {
+      finalColumns = measured;
+      gridApi.setGridOptions({ columns: measured });
+    }
+  });
+
+  return [gridComponent, gridApi] as ReturnType<
+    typeof useGrid<
+      T,
+      ComponentType,
+      ComponentPropsMap,
+      TFormValues,
+      TSubmitValues
+    >
+  >;
 };
 
 /**

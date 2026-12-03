@@ -19,6 +19,7 @@ import { deleteClass, getClassesList } from '#/api';
 import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
+import { useTableFilters } from '#/composables/useTableFilters';
 import { useClassesColumns, useClassesGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -29,13 +30,10 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const columnsFactory = () => useClassesColumns(onActionClick);
 
+const { formOptions } = useTableFilters({ getSchema: useClassesGridFormSchema });
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    collapsed: true,
-    showCollapseButton: true,
-    schema: useClassesGridFormSchema(),
-    submitOnChange: true,
-  },
+  formOptions,
   gridOptions: {
     columns: columnsFactory(),
     height: 'auto',

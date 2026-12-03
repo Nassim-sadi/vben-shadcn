@@ -32,11 +32,13 @@ export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'keyword',
       label: $t('system.role.nameCode'),
     },
     {
       component: 'Input',
+      componentProps: { class: 'w-full' },
       fieldName: 'remark',
       label: $t('system.role.remark'),
     },
@@ -98,14 +100,14 @@ export function useColumns<T = SystemRoleApi.SystemRole>(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', show: () => hasAccessByCodes(['SystemRole:edit']) },
+          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['SystemRole:edit']) },
           { code: 'detail', show: () => hasAccessByCodes(['SystemRole']) },
           {
             code: 'permissions',
-            text: $t('system.role.setPermissions'),
+            icon: 'lucide:shield-check',
             show: () => hasAccessByCodes(['SystemRole:setPermissions']),
           },
-          { code: 'delete', show: () => hasAccessByCodes(['SystemRole:delete']) },
+          { code: 'delete', iconColor: 'red', show: () => hasAccessByCodes(['SystemRole:delete']) },
         ],
       },
       field: 'operation',

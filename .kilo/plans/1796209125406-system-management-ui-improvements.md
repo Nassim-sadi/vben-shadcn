@@ -95,11 +95,30 @@ C. Update `apps/web-shadcn/src/views/system/user/list.vue` (uses `VbenTableActio
 - Apply to: Language, Translation Matrix, Role, Menu, Dept, Log, Dict, Base Data pages (8 pages)
 - Users page already has the pattern — use as reference, not a migration target
 
-### Phase 3 — Unsaved Edits Warning (planned, not implemented)
+### Phase 3 — Unsaved Edits Warning (Translation Matrix)
 
-- Track dirty keys in Translation matrix (`apps/web-shadcn/src/views/system/translation/list.vue`)
-- Add `beforeunload` listener + `vue-router` beforeEach guard
-- Confirm dialog: "Yes" navigates and discards edits; "No" stays
+Dirty model:
+- `originalCells: Ref<Map<string, string>>` — keyed by `translationKey`, value = JSON of `row.cells` captured at grid load
+- Populated from `result.items` inside `proxyConfig.ajax.query`
+- `isRowDirty(row)`: `originalCells.get(row.translationKey) !== JSON.stringify(row.cells ?? {})`
+- `dirtyCount()`: number of dirty rows in current grid page data
+- On successful save of a row: update `originalCells` for that key to current cells (mark row clean)
+
+Save behavior (per row, NO grid reload):
+- `saveRow(row)`: call `saveTranslationMatrix`; on success toast + mark row clean (update `originalCells`); do NOT call `gridApi.query()`
+- Each row saves independently; preserves edits in other rows; avoids recordCount/scroll jitter
+
+Navigation warnings (confirm dialog: **Yes** = proceed and discard, **No** = stay):
+1. Tab close / browser refresh → `beforeunload` listener: if `dirtyCount() > 0`, prevent default
+2. Route change to a different URL → `onBeforeRouteLeave`: if `dirtyCount() > 0`, show confirm; cancel blocks navigation
+3. Grid pagination page change → intercept page-change intent inside `proxyConfig.ajax.query` (compare `page.currentPage` to tracked current page): if `dirtyCount() > 0`, show confirm before allowing page switch; cancel keeps current page. On **Yes**, mark all rows clean then proceed.
+
+Locale keys to add (all 3 langs under `system.translation`):
+- `reloadConfirm`: "Reloading / changing page will discard unsaved edits. Continue?"
+- `unsavedTitle`: "Unsaved changes"
+- `unsavedConfirm`: "You have unsaved edits. Leave without saving?"
+
+Note: current committed code (previous turn) made `saveRow` reload the grid — that must be reverted to match "each row saves its own, without refreshing".
 
 ### Phase 4 — Settings Table (planned, not implemented)
 
@@ -134,6 +153,8 @@ C. Update `apps/web-shadcn/src/views/system/user/list.vue` (uses `VbenTableActio
 - Open Language form — `fallbackLang` is a dropdown of existing languages (excludes current), `dayjsLocale` is a dropdown with tooltip
 - Open each table page — edit icons are orange (`text-orange-500`), delete icons are red (`text-red-500` / `text-destructive`)
 - No i18n missing-key warnings in console for changed keys
+- Open `/system/translation`: edit a cell, click Save — the row saves independently, no full-grid reload, other rows' edits are preserved
+- Open `/system/translation`: edit a cell, then (a) click a different page in the pager, (b) navigate to another URL, (c) close/refresh the tab — each shows the confirm dialog when `dirtyCount() > 0`; **No** keeps you on the page, **Yes** proceeds and discards edits
 
 ## Risks / edge cases
 
@@ -142,6 +163,8 @@ C. Update `apps/web-shadcn/src/views/system/user/list.vue` (uses `VbenTableActio
 - dayjs only has locale packs for `en`, `zh-cn`, `zh-tw` in `loadDayjsLocale` — the Select options should match these exactly to avoid importing unknown locale packs
 - CellOperation `iconColor` class must be merged with existing inline classes, not override them — modify `renderBtn` class array, not `toButtonProps` spread
 - `VbenTableAction` is a shared package component — adding `warning` support must not break other consumers (only `user/list.vue` uses it currently)
+- Pagination interception (Phase 3, trigger #3): VxeTable `proxyConfig.ajax.query` is the page-change hook; implementation must compare requested `page.currentPage` to a tracked current page and short-circuit the query when cancelled. Initial load (page 1) must not be treated as a navigation.
+- Previous committed code made `saveRow` call `gridApi.query()` — that must be reverted to "save per row, no reload" per user clarification.
 
 ## Open questions (deferred to Phase 2+)
 

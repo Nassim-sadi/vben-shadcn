@@ -16,12 +16,6 @@ const COLOR_OPTIONS = [
   { label: 'default', value: 'default' },
 ];
 
-const COLOR_TAG_OPTIONS = COLOR_OPTIONS.map(({ label, value }) => ({
-  color: value,
-  label,
-  value,
-}));
-
 /** Left tree search form: dictionary types only. */
 export function useTypeTreeFormSchema(): VbenFormSchema[] {
   return [
@@ -126,7 +120,7 @@ export function useTypeFormSchema(
       rules: z
         .string()
         .max(100, $t('ui.formRules.maxLength', [$t('system.dict.remark'), 100]))
-        .optional(),
+        .nullish(),
     },
   ];
 }
@@ -191,7 +185,7 @@ export function useDataFormSchema(
       rules: z
         .string()
         .max(100, $t('ui.formRules.maxLength', [$t('system.dict.remark'), 100]))
-        .optional(),
+        .nullish(),
     },
   ];
 }
@@ -265,10 +259,12 @@ export function useTypeColumns(
           },
           {
             code: 'edit',
+            iconColor: 'orange',
             show: () => hasAccessByCodes(['SystemDict:edit']),
           },
           {
             code: 'delete',
+            iconColor: 'red',
             popConfirm: false,
             show: () => hasAccessByCodes(['SystemDict:delete']),
           },
@@ -304,12 +300,6 @@ export function useDataColumns(
       field: 'displayOrder',
       title: $t('system.dict.displayOrder'),
       width: 90,
-    },
-    {
-      cellRender: { name: 'CellTag', options: COLOR_TAG_OPTIONS },
-      field: 'subStyleNameExt',
-      title: $t('system.dict.color'),
-      width: 110,
     },
     {
       field: 'remark',
@@ -352,10 +342,12 @@ export function useDataColumns(
         options: [
           {
             code: 'edit',
+            iconColor: 'orange',
             show: () => hasAccessByCodes(['SystemDict:edit']),
           },
           {
             code: 'delete',
+            iconColor: 'red',
             popConfirm: false,
             show: () => hasAccessByCodes(['SystemDict:delete']),
           },

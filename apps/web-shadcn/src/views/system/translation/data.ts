@@ -96,10 +96,10 @@ export function useTranslationFormSchema(): VbenFormSchema[] {
 }
 
 /** Bundled default rendered in the language the admin is currently browsing. */
-function defaultTextInUi(row: SystemTranslationApi.Translation) {
+function defaultTextInUi(key: string) {
   return (
-    getBundledMessage(preferences.app.locale, row.translationKey) ??
-    getBundledMessage('en-US', row.translationKey) ??
+    getBundledMessage(preferences.app.locale, key) ??
+    getBundledMessage('en-US', key) ??
     ''
   );
 }
@@ -121,7 +121,7 @@ export function useTranslationMatrixFormSchema(
       componentProps: {
         allowClear: true,
         class: 'w-full',
-        placeholder: label('key'),
+        placeholder: label('searchTranslations'),
       },
       fieldName: 'keyword',
       label: $t('common.search'),
@@ -156,13 +156,16 @@ export function useTranslationMatrixColumns(
   languages: SystemTranslationApi.MatrixLanguage[],
   onActionClick: OnActionClickFn<SystemTranslationApi.MatrixItem>,
   canEdit: () => boolean,
+  isRowDirty: (row: SystemTranslationApi.MatrixItem) => boolean,
 ): VxeTableGridColumns<SystemTranslationApi.MatrixItem> {
   return [
     {
       field: 'translationKey',
       fixed: 'left',
+      formatter: ({ row }) =>
+        defaultTextInUi(row.translationKey) || label('noBundledText'),
       minWidth: 300,
-      title: label('key'),
+      title: label('meaning'),
     },
     {
       field: 'module',
@@ -192,6 +195,7 @@ export function useTranslationMatrixColumns(
         options: [
           {
             code: 'save',
+            disabled: (row: SystemTranslationApi.MatrixItem) => !isRowDirty(row),
             icon: 'lucide:save',
             show: canEdit,
             text: label('save'),
@@ -227,7 +231,7 @@ export function useTranslationColumns(
     },
     {
       field: 'defaultValue',
-      formatter: ({ row }) => defaultTextInUi(row),
+      formatter: ({ row }) => defaultTextInUi(row.translationKey),
       minWidth: 280,
       title: label('sourceDefault'),
     },
@@ -246,7 +250,7 @@ export function useTranslationColumns(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', show: canEdit },
+          { code: 'edit', iconColor: 'orange', show: canEdit },
           {
             code: 'reset',
             show: (row: SystemTranslationApi.Translation) =>

@@ -227,11 +227,11 @@ function refreshGrid() {
         />
       </template>
       <template #name="{ row }">
-        <div class="flex min-w-0 items-center gap-2">
+        <div class="flex w-full min-w-0 items-center gap-2">
           <img
             v-if="row.deptLogo"
             :alt="row.name"
-            class="size-5 shrink-0 rounded-sm object-cover"
+            class="h-6 w-6 shrink-0 rounded-sm object-cover"
             :src="row.deptLogo"
           />
           <span class="min-w-0 flex-1 truncate">{{ row.name }}</span>
@@ -240,3 +240,17 @@ function refreshGrid() {
     </Grid>
   </Page>
 </template>
+<style lang="scss" scoped>
+:deep(.vxe-tree-cell),
+:deep(.vxe-cell--tree-node) {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+  width: 100%;
+}
+
+:deep(.vxe-cell--drag-handle) {
+  flex-shrink: 0;
+}
+</style>

@@ -3,6 +3,7 @@ import type { OnActionClickFn, VxeTableGridColumns } from '#/adapter/vxe-table';
 import type { SystemLanguageApi } from '#/api';
 
 import { useAccess } from '@vben/access';
+import { getSupportLanguages } from '@vben/constants';
 
 import { z } from '#/adapter/form';
 import { $t } from '#/locales';
@@ -22,7 +23,23 @@ function statusOptions() {
 
 export function useLanguageFormSchema(
   isEdit: boolean,
+  currentLangCode?: string,
 ): VbenFormSchema[] {
+  const languageOptions = getSupportLanguages().map((language) => ({
+    label: language.label || String(language.value),
+    value: String(language.value),
+  }));
+
+  const fallbackOptions = languageOptions.filter(
+    (option) => option.value !== currentLangCode,
+  );
+
+  const DAYJS_LOCALE_OPTIONS = [
+    { label: 'English (en)', value: 'en' },
+    { label: '简体中文 (zh-CN)', value: 'zh-CN' },
+    { label: '繁體中文 (zh-TW)', value: 'zh-TW' },
+  ];
+
   return [
     {
       component: 'Input',
@@ -54,14 +71,22 @@ export function useLanguageFormSchema(
         .min(1, $t('ui.formRules.required', [label('nativeName')])),
     },
     {
-      component: 'Input',
-      componentProps: { placeholder: 'en' },
+      component: 'Select',
+      componentProps: {
+        class: 'w-full',
+        options: DAYJS_LOCALE_OPTIONS,
+        title: $t('system.language.dayjsLocaleTooltip'),
+      },
       fieldName: 'dayjsLocale',
       label: label('dayjsLocale'),
     },
     {
-      component: 'Input',
-      componentProps: { placeholder: 'zh-CN' },
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        class: 'w-full',
+        options: fallbackOptions,
+      },
       fieldName: 'fallbackLang',
       label: label('fallbackLang'),
     },
@@ -171,7 +196,7 @@ export function useLanguageColumns(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', show: canEdit },
+          { code: 'edit', iconColor: 'orange', show: canEdit },
           {
             code: 'setDefault',
             icon: 'lucide:star',

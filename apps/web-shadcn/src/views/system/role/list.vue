@@ -21,6 +21,7 @@ import { ResetColumnWidthButton } from '#/components/ui/app';
 import { TABLE } from '#/constants/table';
 import { $t } from '#/locales';
 
+import { useTableFilters } from '#/composables/useTableFilters';
 import { useColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
@@ -45,13 +46,10 @@ const [PermissionsModal, permissionsModalApi] = useVbenModal({
 
 const columnsFactory = () => useColumns(onActionClick);
 
+const { formOptions } = useTableFilters({ getSchema: useGridFormSchema });
+
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    collapsed: true,
-    showCollapseButton: true,
-    schema: useGridFormSchema(),
-    submitOnChange: true,
-  },
+  formOptions,
   gridOptions: {
     columns: columnsFactory(),
     height: 'auto',

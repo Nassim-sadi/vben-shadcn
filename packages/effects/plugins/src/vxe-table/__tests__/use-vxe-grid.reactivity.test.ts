@@ -9,10 +9,13 @@ import VbenVxeGrid from '../use-vxe-grid.vue';
 const mockRefs = vi.hoisted(() => ({
   gridOptions: undefined as any,
   isMobile: undefined as any,
+  showSearchForm: undefined as any,
 }));
 const observedColumns = vi.hoisted(() => [] as unknown[]);
 const observedToolbarConfigs = vi.hoisted(() => [] as unknown[]);
 const observedData = vi.hoisted(() => [] as unknown[]);
+const observedHeights = vi.hoisted(() => [] as unknown[]);
+const recalculateGridMock = vi.hoisted(() => vi.fn());
 const extendProxyOptionsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@vben/hooks', async () => {
@@ -27,6 +30,8 @@ vi.mock('@vben/hooks', async () => {
     ],
   });
   mockRefs.gridOptions = gridOptions;
+  const showSearchForm = ref(true);
+  mockRefs.showSearchForm = showSearchForm;
 
   return {
     usePriorityValues: () => ({
@@ -36,7 +41,7 @@ vi.mock('@vben/hooks', async () => {
       gridEvents: ref(undefined),
       gridOptions,
       separator: ref(undefined),
-      showSearchForm: ref(true),
+      showSearchForm,
       tableData: ref(undefined),
       tableTitle: ref(undefined),
       tableTitleHelp: ref(undefined),
@@ -82,11 +87,13 @@ vi.mock('vxe-table', async () => {
   return {
     VxeGrid: defineComponent({
       inheritAttrs: false,
-      setup(_, { attrs, slots }) {
+      setup(_, { attrs, slots, expose }) {
+        expose({ recalculate: recalculateGridMock });
         return () => {
           observedColumns.push(attrs.columns);
           observedToolbarConfigs.push(attrs.toolbarConfig);
           observedData.push(attrs.data);
+          observedHeights.push(attrs.height);
           return h('div', [
             slots['toolbar-actions']?.({}),
             slots['toolbar-tools']?.({}),
@@ -161,7 +168,65 @@ describe('vben vxe grid reactivity', () => {
     observedColumns.length = 0;
     observedToolbarConfigs.length = 0;
     observedData.length = 0;
+    observedHeights.length = 0;
+    mockRefs.showSearchForm.value = true;
+    recalculateGridMock.mockClear();
     extendProxyOptionsMock.mockClear();
+  });
+
+  it.each([
+    ['auto', '100%'],
+    [480, 480],
+  ])(
+    'uses fill height for auto grids and preserves explicit height',
+    async (height, expectedHeight) => {
+      mockRefs.gridOptions.value = {
+        columns: [{ field: 'name' }],
+        height,
+      };
+      const api = createGridApi();
+      const Consumer = defineComponent(
+        () => () => h(VbenVxeGrid, { api } as any),
+      );
+      const host = document.createElement('div');
+      document.body.append(host);
+      const app: App = createApp(Consumer);
+
+      try {
+        app.mount(host);
+        await flushGridInit();
+        expect(observedHeights.at(-1)).toBe(expectedHeight);
+      } finally {
+        app.unmount();
+        host.remove();
+      }
+    },
+  );
+
+  it('recalculates table dimensions after toggling search filters', async () => {
+    mockRefs.gridOptions.value = { columns: [{ field: 'name' }] };
+    const api = createGridApi();
+    const Consumer = defineComponent(
+      () => () => h(VbenVxeGrid, { api } as any),
+    );
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app: App = createApp(Consumer);
+
+    try {
+      app.mount(host);
+      await flushGridInit();
+      recalculateGridMock.mockClear();
+
+      mockRefs.showSearchForm.value = false;
+      await nextTick();
+      await nextTick();
+
+      expect(recalculateGridMock).toHaveBeenCalledOnce();
+    } finally {
+      app.unmount();
+      host.remove();
+    }
   });
 
   it.each(['table-title', 'toolbar-actions', 'toolbar-tools'])(

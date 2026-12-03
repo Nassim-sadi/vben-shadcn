@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal<null | SystemLanguageApi.Language>({
 
     const data = modalApi.getData();
     formData.value = data?.langCode ? data : undefined;
-    formApi.setState({ schema: useLanguageFormSchema(Boolean(data?.langCode)) });
+    formApi.setState({ schema: useLanguageFormSchema(Boolean(data?.langCode), data?.langCode) });
     formApi.reset();
 
     if (data?.langCode) {

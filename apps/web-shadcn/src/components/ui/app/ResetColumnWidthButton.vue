@@ -4,6 +4,7 @@ import type {
   VxeTableGridColumns,
 } from '#/adapter/vxe-table';
 
+import { nextTick } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { IconifyIcon } from '@vben/icons';
@@ -23,11 +24,18 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const { resetWidths } = useTableColumnWidths();
+const { applyMeasuredDefaults, resetWidths } = useTableColumnWidths();
 
-function onResetColumnWidths() {
+async function onResetColumnWidths() {
   resetWidths();
-  props.gridApi.setGridOptions({ columns: props.columnsFactory() });
+  const columns = props.columnsFactory();
+  props.gridApi.setGridOptions({ columns });
+  await nextTick();
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  const measured = applyMeasuredDefaults(props.gridApi, columns);
+  if (measured && measured !== columns) {
+    props.gridApi.setGridOptions({ columns: measured });
+  }
   toast.success($t('common.reset'));
 }
 </script>
