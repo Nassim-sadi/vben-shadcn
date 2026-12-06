@@ -16,3 +16,19 @@ export async function getUserInfoApi() {
   }
   return requestClient.get<UserInfo>('/user/info');
 }
+
+export interface UpdateProfileParams {
+  gender?: number;
+  mobile?: string;
+  realName?: string;
+}
+
+/** Update current user's own profile (safe fields only). */
+export async function updateUserProfileApi(data: UpdateProfileParams) {
+  return requestClient.put<UserInfo>('/user/profile', data);
+}
+
+/** Upload and set current user's avatar. */
+export async function uploadUserAvatarApi(file: File) {
+  return requestClient.upload<UserInfo>('/user/avatar', { file });
+}

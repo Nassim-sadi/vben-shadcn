@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner';
 import { ProfilePasswordSetting, z } from '@vben/common-ui';
 
 import { useAuthStore } from '#/store';
+import { hasLetter, hasNumber, hasSpecialChar, isDisallowedPassword, PASSWORD_POLICY } from '#/constants/password-policy';
 import { $t } from '#/locales';
 
 const authStore = useAuthStore();
@@ -30,9 +31,22 @@ const formSchema = computed((): VbenFormSchema[] => [
     },
     rules: z
       .string()
-      .min(8, { message: $t('page.auth.passwordMinLength') })
-      .refine((value) => value !== '123', {
-        message: $t('page.auth.passwordCannotBeDefault'),
+      .min(PASSWORD_POLICY.minLength, {
+        message: $t('page.auth.passwordMinLength', { min: PASSWORD_POLICY.minLength }),
+      })
+      .refine((value) => !PASSWORD_POLICY.requireLetter || hasLetter(value), {
+        message: $t('page.auth.passwordRequireLetter'),
+      })
+      .refine((value) => !PASSWORD_POLICY.requireNumber || hasNumber(value), {
+        message: $t('page.auth.passwordRequireNumber'),
+      })
+      .refine((value) => !PASSWORD_POLICY.requireSpecialChar || hasSpecialChar(value), {
+        message: $t('page.auth.passwordRequireSpecial'),
+      })
+      .refine((value) => !isDisallowedPassword(value), {
+        message: $t('page.auth.passwordCannotBeDefault', {
+          value: PASSWORD_POLICY.disallowedPasswords[0] ?? '',
+        }),
       }),
   },
   {

@@ -4,10 +4,10 @@ import { ref } from 'vue';
 import { Profile } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
 
+import { $t } from '#/locales';
+
 import ProfileBase from './base-setting.vue';
-import ProfileNotificationSetting from './notification-setting.vue';
 import ProfilePasswordSetting from './password-setting.vue';
-import ProfileSecuritySetting from './security-setting.vue';
 
 const userStore = useUserStore();
 
@@ -15,35 +15,25 @@ const tabsValue = ref<string>('basic');
 
 const tabs = ref([
   {
-    label: 'Basic Settings',
+    label: $t('page.auth.profileBasic'),
     value: 'basic',
   },
   {
-    label: 'Security Settings',
-    value: 'security',
-  },
-  {
-    label: 'Change Password',
+    label: $t('page.auth.changePassword'),
     value: 'password',
-  },
-  {
-    label: 'New Message Notification',
-    value: 'notice',
   },
 ]);
 </script>
 <template>
   <Profile
     v-model:model-value="tabsValue"
-    title="Profile Center"
+    :title="$t('page.auth.profile')"
     :user-info="userStore.userInfo"
     :tabs="tabs"
   >
     <template #content>
       <ProfileBase v-if="tabsValue === 'basic'" />
-      <ProfileSecuritySetting v-if="tabsValue === 'security'" />
       <ProfilePasswordSetting v-if="tabsValue === 'password'" />
-      <ProfileNotificationSetting v-if="tabsValue === 'notice'" />
     </template>
   </Profile>
 </template>
