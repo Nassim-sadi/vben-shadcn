@@ -678,9 +678,10 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
               >
                 <IconifyIcon
                   v-if="isMobile ? !activeSidebarCollapse : showSidebar"
+                  class="text-foreground size-4"
                   icon="ep:fold"
                 />
-                <IconifyIcon v-else icon="ep:expand" />
+                <IconifyIcon v-else class="text-foreground size-4" icon="ep:expand" />
               </VbenIconButton>
             </template>
             <slot name="header"></slot>

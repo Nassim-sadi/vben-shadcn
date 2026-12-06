@@ -156,6 +156,7 @@ function menuIcon(menu: MenuRecordRaw) {
   margin-bottom: 0;
   font-size: calc(var(--font-size-base, 16px) * 0.75);
   font-weight: 400;
+  line-height: 1.4;
   text-align: center;
   transition: all 0.25s ease;
 }

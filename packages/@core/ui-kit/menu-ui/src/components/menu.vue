@@ -434,6 +434,7 @@ $namespace: vben;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--menu-font-size) !important;
+  line-height: 1.5;
   white-space: nowrap;
   opacity: 1;
 }
