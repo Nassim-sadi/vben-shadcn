@@ -410,7 +410,10 @@
     "saved": "Saved.",
     "uploadImage": "Upload image",
     "imageUploadHint": "PNG, JPEG, or WebP; max 5 MB.",
-    "imagePreview": "Branding image preview"
+    "imagePreview": "Branding image preview",
+    "groupBranding": "Branding",
+    "groupLogin": "Login Page",
+    "groupCopyright": "Copyright"
   },
   "log": {
     "title": "Logs",

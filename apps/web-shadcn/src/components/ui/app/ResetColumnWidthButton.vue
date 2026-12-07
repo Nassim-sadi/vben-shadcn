@@ -42,11 +42,12 @@ async function onResetColumnWidths() {
 
 <template>
   <Button
-    variant="ghost"
+    variant="outline"
+    size="icon"
+    class="vxe-button type--button size--small is--circle rounded-full"
     :title="$t('ui.actionTitle.resetColumnWidth')"
     @click="onResetColumnWidths"
   >
-    <IconifyIcon class="mr-1.5 size-5" icon="lucide:columns-3" />
-    {{ $t('ui.actionTitle.resetColumnWidth') }}
+    <IconifyIcon class="size-4" icon="lucide:columns-3" />
   </Button>
 </template>

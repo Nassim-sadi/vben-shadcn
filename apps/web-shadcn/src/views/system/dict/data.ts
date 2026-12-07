@@ -254,6 +254,8 @@ export function useTypeColumns(
         options: [
           {
             code: 'addData',
+            icon: 'lucide:plus',
+            iconColor: 'green',
             show: () => hasAccessByCodes(['SystemDict:create']),
             text: $t('system.dict.addData'),
           },

@@ -16,10 +16,11 @@ import { Button } from '@vben-core/shadcn-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   clearI18nCache,
+  deleteLanguage,
   getLanguageList,
   setDefaultLanguage,
+  updateLanguage,
 } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
 import { useLanguageColumns } from './data';
@@ -34,7 +35,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const columnsFactory = () => useLanguageColumns(onActionClick);
+const columnsFactory = () => useLanguageColumns(onActionClick, onStatusChange);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -84,6 +85,40 @@ async function onSetDefault(row: LanguageRow) {
   }
 }
 
+async function onDelete(row: LanguageRow) {
+  const ok = window.confirm(
+    $t('ui.actionMessage.deleteConfirm', [row.langCode]),
+  );
+  if (!ok) return;
+  try {
+    await deleteLanguage(row.langCode);
+    clearI18nCache();
+    toast.success($t('ui.actionMessage.deleteSuccess', [row.langCode]));
+    refreshGrid();
+  } catch {
+    // requestClient surfaces the error toast.
+  }
+}
+
+async function onStatusChange(newStatus: 'N' | 'Y', row: LanguageRow) {
+  if (row.isDefault && newStatus === 'N') {
+    toast.error($t('system.language.defaultCannotDisable'));
+    return false;
+  }
+  const statusLabel = newStatus === 'Y' ? $t('common.enabled') : $t('common.disabled');
+  const ok = window.confirm($t('ui.actionMessage.updateStatusConfirm', [row.langCode, statusLabel]));
+  if (!ok) return false;
+  try {
+    await updateLanguage(row.langCode, { fflag: newStatus });
+    row.fflag = newStatus;
+    clearI18nCache();
+    toast.success($t('ui.actionMessage.operationSuccess'));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function onSaved() {
   clearI18nCache();
   toast.success($t('system.language.savedRefresh'));
@@ -95,6 +130,8 @@ function onActionClick({ code, row }: OnActionClickParams<LanguageRow>) {
     onEdit(row);
   } else if (code === 'setDefault') {
     void onSetDefault(row);
+  } else if (code === 'delete') {
+    void onDelete(row);
   }
 }
 </script>
@@ -111,10 +148,6 @@ function onActionClick({ code, row }: OnActionClickParams<LanguageRow>) {
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.language.name')]) }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
     </Grid>
   </Page>

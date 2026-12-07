@@ -139,10 +139,12 @@ setupVbenVxeTable({
             row[column.field] = newVal;
           }
         }
+        const disabledValue = (props as Recordable<any> | undefined)?.disabled;
+        const disabled =
+          typeof disabledValue === 'function' ? !!disabledValue(row) : !!disabledValue;
         return h(Switch, {
           'onUpdate:modelValue': onChange,
-          disabled:
-            (props as Recordable<any> | undefined)?.disabled || undefined,
+          disabled: disabled || undefined,
           modelValue: row[column.field] === checkedValue,
         });
       },
@@ -524,10 +526,39 @@ export const useVbenVxeGrid = <
   const columnWidths = useTableColumnWidths();
 
   let finalColumns: Array<any> | undefined;
+  let gridApiRef: any;
 
   if (options) {
+    if (options.showSearchForm === undefined) {
+      options.showSearchForm = !TABLE.DEFAULT_SEARCH_COLLAPSED;
+    }
+    options.formOptions = {
+      collapsed: TABLE.DEFAULT_SEARCH_COLLAPSED,
+      showCollapseButton: TABLE.SHOW_COLLAPSE_BUTTON,
+      ...options.formOptions,
+    };
     if (options.gridOptions) {
       const gridOptions = options.gridOptions;
+      const existingTools = (gridOptions.toolbarConfig as any)?.tools ?? [];
+      const hasResetTool =
+        Array.isArray(existingTools) &&
+        existingTools.some((t: any) => t?.code === 'resetColumnWidth');
+      gridOptions.toolbarConfig = {
+        ...gridOptions.toolbarConfig,
+        search: TABLE.SHOW_SEARCH_ICON,
+        tools: hasResetTool
+          ? existingTools
+          : [
+              ...existingTools,
+              {
+                circle: true,
+                code: 'resetColumnWidth',
+                icon: 'vxe-icon--layout',
+                title: $t('ui.actionTitle.resetColumnWidth'),
+              },
+            ],
+      };
+
       if (Array.isArray(gridOptions.columns)) {
         const persisted = columnWidths.applySavedWidths(
           gridOptions.columns as any,
@@ -535,11 +566,42 @@ export const useVbenVxeGrid = <
         finalColumns = persisted;
         (gridOptions as any).columns = persisted;
       }
+
+      const defaultColumns = Array.isArray(options?.gridOptions?.columns)
+        ? JSON.parse(JSON.stringify(options.gridOptions.columns))
+        : undefined;
+      options.gridEvents = {
+        ...options.gridEvents,
+        resizableChange: columnWidths.handleResize,
+        toolbarToolClick: (params: any) => {
+          if (params?.code === 'resetColumnWidth' && gridApiRef) {
+            void (async () => {
+              columnWidths.resetWidths();
+              const columns =
+                defaultColumns ??
+                (gridApiRef as any).getGridOptions?.().columns ??
+                [];
+              gridApiRef.setGridOptions({
+                columns: Array.isArray(columns) ? columns : [],
+              });
+              await nextTick();
+              await new Promise<void>((resolve) =>
+                requestAnimationFrame(() => resolve()),
+              );
+              const measured = columnWidths.applyMeasuredDefaults(
+                gridApiRef,
+                columns as any,
+              );
+              if (measured && measured !== columns) {
+                gridApiRef.setGridOptions({ columns: measured as any });
+              }
+            })();
+          }
+          const prev = (options?.gridEvents as any)?.toolbarToolClick;
+          if (typeof prev === 'function') prev(params);
+        },
+      };
     }
-    options.gridEvents = {
-      ...options.gridEvents,
-      resizableChange: columnWidths.handleResize,
-    };
   }
 
   const [gridComponent, gridApi] = useGrid<
@@ -549,6 +611,9 @@ export const useVbenVxeGrid = <
     TFormValues,
     TSubmitValues
   >(...rest);
+  // assign after creation for toolbar handler closure
+  gridApiRef = gridApi;
+
 
   onMounted(async () => {
     await nextTick();

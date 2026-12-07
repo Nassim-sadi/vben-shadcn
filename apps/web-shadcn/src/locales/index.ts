@@ -275,6 +275,12 @@ async function loadDayjsLocale(lang: string, dayjsLocale?: null | string) {
       locale = await import('dayjs/locale/en');
       break;
     }
+    case 'fr':
+    case 'fr-fr':
+    case 'fr_fr': {
+      locale = await import('dayjs/locale/fr');
+      break;
+    }
     default: {
       locale = await import('dayjs/locale/en');
     }

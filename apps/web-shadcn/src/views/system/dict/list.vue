@@ -124,16 +124,16 @@ const dataColumnsFactory = () => useDataColumns(onDataActionClick);
 const [TypeGrid, typeGridApi] = useVbenVxeGrid({
   showSearchForm: false,
   formOptions: {
-    collapsed: false,
     commonConfig: {
       formItemClass: 'pb-1',
-      hideLabel: true,
+      labelWidth: 'auto',
+      labelClass: 'w-auto! whitespace-nowrap pr-2',
     },
     schema: useTypeTreeFormSchema(),
     showCollapseButton: false,
     showDefaultActions: false,
     submitOnChange: true,
-    wrapperClass: 'grid-cols-2',
+    wrapperClass: 'grid-cols-1 gap-y-2',
   },
   gridEvents: {
     cellClick: ({ row }: { row?: TypeRow }) => {
@@ -216,14 +216,13 @@ const [DataGrid, dataGridApi] = useVbenVxeGrid({
   formOptions: {
     actionLayout: 'inline',
     actionPosition: 'left',
-    collapsed: true,
     commonConfig: {
       formItemClass: 'pb-1',
       labelWidth: 'auto',
       labelClass: 'w-auto! whitespace-nowrap pr-2',
     },
     schema: useDataSearchFormSchema(),
-    showCollapseButton: true,
+    showCollapseButton: false,
     submitOnChange: true,
     wrapperClass: 'items-center',
   },
@@ -514,7 +513,7 @@ async function onDeleteData(row: DataRow) {
 </script>
 
 <template>
-  <ColPage auto-content-height>
+  <ColPage :left-width="50" :right-width="50" auto-content-height>
     <TypeFormModal @success="refreshTypeGrid" />
     <DataFormModal @success="refreshDataGrid" />
 

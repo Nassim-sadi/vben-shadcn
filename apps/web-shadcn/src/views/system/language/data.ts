@@ -131,9 +131,14 @@ export function useLanguageFormSchema(
 
 export function useLanguageColumns(
   onActionClick: OnActionClickFn<SystemLanguageApi.Language>,
+  onStatusChange?: (
+    newStatus: 'N' | 'Y',
+    row: SystemLanguageApi.Language,
+  ) => PromiseLike<boolean | undefined> | boolean | undefined,
 ): VxeTableGridColumns<SystemLanguageApi.Language> {
   const { hasAccessByCodes } = useAccess();
   const canEdit = () => hasAccessByCodes(['SystemLanguage:edit']);
+  const canDelete = () => hasAccessByCodes(['SystemLanguage:delete']);
 
   return [
     {
@@ -176,7 +181,16 @@ export function useLanguageColumns(
       width: 100,
     },
     {
-      cellRender: { name: 'CellTag', options: statusOptions() },
+      cellRender: {
+        attrs: { beforeChange: onStatusChange },
+        name: onStatusChange ? 'CellSwitch' : 'CellTag',
+        options: statusOptions(),
+        props: {
+          checkedValue: 'Y',
+          unCheckedValue: 'N',
+          disabled: (row: SystemLanguageApi.Language) => row.isDefault,
+        },
+      },
       field: 'fflag',
       title: label('status'),
       width: 110,
@@ -204,13 +218,18 @@ export function useLanguageColumns(
               canEdit() && !row.isDefault && row.fflag === 'Y',
             text: label('isDefault'),
           },
+          {
+            code: 'delete',
+            iconColor: 'red',
+            show: (row: SystemLanguageApi.Language) => canDelete() && !row.isDefault,
+          },
         ],
       },
       field: 'operation',
       fixed: 'right',
       showOverflow: false,
       title: label('operation'),
-      width: 130,
+      width: 160,
     },
   ];
 }

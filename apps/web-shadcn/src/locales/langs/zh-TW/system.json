@@ -410,7 +410,10 @@
     "saved": "已儲存。",
     "uploadImage": "上傳圖片",
     "imageUploadHint": "支援 PNG、JPEG 或 WebP，最大 5 MB。",
-    "imagePreview": "品牌圖片預覽"
+    "imagePreview": "品牌圖片預覽",
+    "groupBranding": "品牌",
+    "groupLogin": "登入頁",
+    "groupCopyright": "版權資訊"
   },
   "log": {
     "title": "日誌",

@@ -17,9 +17,8 @@ export interface UseTableFiltersOptions {
  * Standardized table filter composable.
  *
  * Encapsulates the common filter form pattern used across system management pages:
- * - Collapsible filter form with schema
+ * - Filter form with schema
  * - submitOnChange for auto-query on filter change
- * - Consistent collapsed / showCollapseButton defaults
  * - Fit-content labels (overrides Vben Form's inline width:100px so labels
  *   never wrap to two lines and push the table up)
  *
@@ -34,8 +33,8 @@ export interface UseTableFiltersOptions {
 export function useTableFilters(options: UseTableFiltersOptions) {
   const {
     getSchema,
-    collapsed = true,
-    showCollapseButton = true,
+    collapsed = false,
+    showCollapseButton = false,
     submitOnChange = true,
     extraFormOptions = {},
   } = options;

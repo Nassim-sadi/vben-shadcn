@@ -66,3 +66,9 @@ export async function setDefaultLanguage(langCode: string) {
     `/system/language/${encodeURIComponent(langCode)}/default`,
   );
 }
+
+export async function deleteLanguage(langCode: string) {
+  return requestClient.delete<boolean>(
+    `/system/language/${encodeURIComponent(langCode)}`,
+  );
+}

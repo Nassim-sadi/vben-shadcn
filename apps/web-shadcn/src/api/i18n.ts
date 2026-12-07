@@ -1,12 +1,13 @@
 export const I18N_CACHE_KEY = 'mes-manager:i18n:v1';
 
 /** Built-in locale packs. The DB registry can add more at runtime. */
-export const I18N_LANGUAGES = ['en-US', 'zh-CN', 'zh-TW'] as const;
+export const I18N_LANGUAGES = ['en-US', 'zh-CN', 'zh-TW', 'fr-FR'] as const;
 
 export const BUILTIN_I18N_LANGUAGES: I18nLanguageOption[] = [
   { code: 'en-US', label: 'English', nativeName: 'English' },
   { code: 'zh-CN', label: 'Chinese Simplified', nativeName: '简体中文' },
   { code: 'zh-TW', label: 'Chinese Traditional', nativeName: '繁體中文' },
+  { code: 'fr-FR', label: 'French', nativeName: 'Français' },
 ];
 
 export type I18nLanguage = string;
