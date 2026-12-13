@@ -22,10 +22,12 @@ function localizeMenuTitles(
     const meta = { ...route.meta } as any;
     const titleKey = (meta.titleKey ?? meta.titleI18nKey) as string | undefined;
     if (titleKey && $te(titleKey)) {
-      meta.title = $t(titleKey);
-    } else if (typeof meta.title === 'string' && $te(meta.title)) {
-      // Backward-compatible: some menus store i18n key in title.
-      meta.title = $t(meta.title);
+      // Keep the key in meta.title instead of resolving it here. Routes are
+      // generated once per session, so baking the text in would freeze the
+      // language in menus, tabs, breadcrumbs and the document title. Every
+      // consumer already renders meta.title through $t(), which makes them
+      // follow a locale switch without regenerating routes.
+      meta.title = titleKey;
     }
     const next = { ...route, meta } as RouteRecordStringComponent;
     if (Array.isArray(route.children) && route.children.length > 0) {
