@@ -27,6 +27,9 @@ export function useFormLabelWidth() {
   });
 
   function getLabelWidthIndex(width: number) {
+    if (!width || Number.isNaN(width)) {
+      return -1;
+    }
     const index = potentialLabelWidthArr.value.indexOf(width);
     if (index === -1 && autoLabelWidth.value === '0') {
       console.warn(`unexpected width ${width}`);
@@ -117,7 +120,8 @@ export function useFieldLabelWidth(options: {
   const getLabelWidth = () => {
     if (labelRef.value?.$el) {
       const width = window.getComputedStyle(labelRef.value.$el).width;
-      return Math.ceil(Number.parseFloat(width));
+      const parsed = Math.ceil(Number.parseFloat(width));
+      return Number.isNaN(parsed) ? 0 : parsed;
     }
     return 0;
   };
