@@ -527,6 +527,7 @@ export const useVbenVxeGrid = <
 
   let finalColumns: Array<any> | undefined;
   let gridApiRef: any;
+  let isResettingColumnWidths = false;
 
   if (options) {
     if (options.showSearchForm === undefined) {
@@ -575,25 +576,31 @@ export const useVbenVxeGrid = <
         resizableChange: columnWidths.handleResize,
         toolbarToolClick: (params: any) => {
           if (params?.code === 'resetColumnWidth' && gridApiRef) {
+            if (isResettingColumnWidths) return;
+            isResettingColumnWidths = true;
             void (async () => {
-              columnWidths.resetWidths();
-              const columns =
-                defaultColumns ??
-                (gridApiRef as any).getGridOptions?.().columns ??
-                [];
-              gridApiRef.setGridOptions({
-                columns: Array.isArray(columns) ? columns : [],
-              });
-              await nextTick();
-              await new Promise<void>((resolve) =>
-                requestAnimationFrame(() => resolve()),
-              );
-              const measured = columnWidths.applyMeasuredDefaults(
-                gridApiRef,
-                columns as any,
-              );
-              if (measured && measured !== columns) {
-                gridApiRef.setGridOptions({ columns: measured as any });
+              try {
+                columnWidths.resetWidths();
+                const columns =
+                  defaultColumns ??
+                  (gridApiRef as any).getGridOptions?.().columns ??
+                  [];
+                gridApiRef.setGridOptions({
+                  columns: Array.isArray(columns) ? columns : [],
+                });
+                await nextTick();
+                await new Promise<void>((resolve) =>
+                  requestAnimationFrame(() => resolve()),
+                );
+                const measured = columnWidths.applyMeasuredDefaults(
+                  gridApiRef,
+                  columns as any,
+                );
+                if (measured && measured !== columns) {
+                  gridApiRef.setGridOptions({ columns: measured as any });
+                }
+              } finally {
+                isResettingColumnWidths = false;
               }
             })();
           }
