@@ -3,6 +3,7 @@ import type { Preferences } from './types';
 
 import {
   generateBrandAccentCssVars,
+  getReadableForeground,
   generatorColorVariables,
 } from '@vben-core/shared/color';
 import { updateCSSVariables as executeUpdateCSSVariables } from '@vben-core/shared/utils';
@@ -65,6 +66,12 @@ function updateCSSVariables(preferences: Preferences) {
   ) {
     // preferences.theme.colorPrimary = builtinTypeColorPrimary || colorPrimary;
     updateMainColorVariables(preferences);
+
+    // Compute adaptive --primary-foreground based on --primary brightness
+    const primaryValue = getComputedStyle(root).getPropertyValue('--primary').trim();
+    if (primaryValue) {
+      root.style.setProperty('--primary-foreground', getReadableForeground(primaryValue));
+    }
   }
 
   updateBrandAccentVariables(currentBuiltType, isDark);
@@ -155,14 +162,13 @@ function updateBrandAccentVariables(
       const primaryDarker = computedStyle.getPropertyValue('--primary-700').trim() || primaryHsl;
       const primaryLighter = computedStyle.getPropertyValue('--primary-100').trim() || primaryHsl;
       const primaryHover = computedStyle.getPropertyValue('--primary-600').trim() || primaryHsl;
-      const primaryForeground = computedStyle.getPropertyValue('--primary-foreground').trim() || '0 0% 98%';
 
       rootStyle.setProperty('--brand-accent', primaryHsl);
       rootStyle.setProperty('--brand-accent-dark', primaryDark);
       rootStyle.setProperty('--brand-accent-darker', primaryDarker);
       rootStyle.setProperty('--brand-accent-lighter', primaryLighter);
       rootStyle.setProperty('--brand-accent-hover', primaryHover);
-      rootStyle.setProperty('--brand-accent-foreground', primaryForeground);
+      rootStyle.setProperty('--brand-accent-foreground', getReadableForeground(primaryHsl));
     } else {
       BRAND_ACCENT_VAR_KEYS.forEach((key) => rootStyle.removeProperty(key));
     }
