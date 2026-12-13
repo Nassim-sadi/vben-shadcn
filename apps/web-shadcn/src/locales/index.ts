@@ -227,6 +227,11 @@ async function loadMessages(lang: SupportedLanguagesType) {
   await loadDayjsLocale(langCode, runtime?.dayjsLocale);
 
   for (const [key, value] of Object.entries(overrides ?? {})) {
+    // An empty DB value means "no override"; keep the bundled JSON fallback
+    // instead of blanking the message (which also makes $te() return false).
+    if (typeof value !== 'string' || !value.trim()) {
+      continue;
+    }
     setMessagePath(messages, key, value);
   }
 

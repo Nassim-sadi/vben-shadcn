@@ -10,7 +10,7 @@ import { toast } from 'vue-sonner';
 import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon, Plus } from '@vben/icons';
-import { $t } from '@vben/locales';
+import { $t, $te } from '@vben/locales';
 
 import { MenuBadge } from '@vben-core/menu-ui';
 import { Button, Switch } from '@vben-core/shadcn-ui';
@@ -53,6 +53,19 @@ function collectRows(rows: MenuRow[]): MenuRow[] {
 }
 
 const showButtons = ref(false);
+
+/**
+ * Menu titles are stored as plain names in the DB, with an optional i18n key
+ * (`meta.titleKey`). Prefer the translated key and fall back to the name when
+ * the key is missing or has no translation for the active language.
+ */
+function resolveMenuTitle(row: MenuRow) {
+  const titleKey = row.meta?.titleKey;
+  if (typeof titleKey === 'string' && titleKey && $te(titleKey)) {
+    return $t(titleKey);
+  }
+  return row.meta?.title ?? row.name;
+}
 
 function filterButtonRows(rows: MenuRow[]): MenuRow[] {
   if (showButtons.value) {
@@ -257,8 +270,8 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
               class="size-full"
             />
           </div>
-          <span class="truncate" :title="$t(row.meta?.title)">
-            {{ $t(row.meta?.title) }}
+          <span class="truncate" :title="resolveMenuTitle(row)">
+            {{ resolveMenuTitle(row) }}
           </span>
           <MenuBadge
             v-if="row.meta?.badgeType"
