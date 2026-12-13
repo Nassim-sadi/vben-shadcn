@@ -473,8 +473,8 @@ $namespace: vben;
     --menu-submenu-background-color: var(--menu-background-color);
     --menu-submenu-hover-color: hsl(var(--brand-accent));
     --menu-submenu-hover-background-color: hsl(var(--accent));
-    --menu-submenu-active-color: hsl(var(--brand-accent));
-    --menu-submenu-active-background-color: transparent;
+    --menu-submenu-active-color: hsl(var(--brand-accent-foreground));
+    --menu-submenu-active-background-color: hsl(var(--brand-accent));
   }
 
   &.is-light {
@@ -489,8 +489,8 @@ $namespace: vben;
     --menu-submenu-background-color: var(--menu-background-color);
     --menu-submenu-hover-color: hsl(var(--brand-accent));
     --menu-submenu-hover-background-color: hsl(var(--accent));
-    --menu-submenu-active-color: hsl(var(--brand-accent));
-    --menu-submenu-active-background-color: transparent;
+    --menu-submenu-active-color: hsl(var(--brand-accent-foreground));
+    --menu-submenu-active-background-color: hsl(var(--brand-accent) / 15%);
   }
 
   &.is-rounded {
