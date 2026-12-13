@@ -540,24 +540,9 @@ export const useVbenVxeGrid = <
     };
     if (options.gridOptions) {
       const gridOptions = options.gridOptions;
-      const existingTools = (gridOptions.toolbarConfig as any)?.tools ?? [];
-      const hasResetTool =
-        Array.isArray(existingTools) &&
-        existingTools.some((t: any) => t?.code === 'resetColumnWidth');
       gridOptions.toolbarConfig = {
         ...gridOptions.toolbarConfig,
         search: TABLE.SHOW_SEARCH_ICON,
-        tools: hasResetTool
-          ? existingTools
-          : [
-              ...existingTools,
-              {
-                circle: true,
-                code: 'resetColumnWidth',
-                icon: 'vxe-icon--layout',
-                title: $t('ui.actionTitle.resetColumnWidth'),
-              },
-            ],
       };
 
       if (Array.isArray(gridOptions.columns)) {
