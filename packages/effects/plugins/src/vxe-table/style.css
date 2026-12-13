@@ -33,7 +33,7 @@
   --vxe-ui-loading-background-color: hsl(var(--overlay-content));
 
   /* table */
-  --vxe-ui-table-header-background-color: hsl(var(--accent));
+  --vxe-ui-table-header-background-color: hsl(var(--primary));
   --vxe-ui-table-header-font-color: hsl(var(--foreground));
   --vxe-ui-table-column-icon-border-color: hsl(var(--muted-foreground));
   --vxe-ui-table-column-icon-border-hover-color: hsl(var(--foreground));
