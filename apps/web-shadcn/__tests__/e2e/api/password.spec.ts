@@ -1,11 +1,19 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 
-import { BaseDataClient, type LoginData } from './base-data-client';
+import type { LoginData } from './base-data-client';
+
+import { expect, test } from '@playwright/test';
+
+import { BaseDataClient } from './base-data-client';
 
 const FIRST_PASSWORD = 'TempPass123!';
 const SECOND_PASSWORD = 'AnotherPass123!';
 
-async function loginAs(request: APIRequestContext, username: string, password: string) {
+async function loginAs(
+  request: APIRequestContext,
+  username: string,
+  password: string,
+) {
   const client = new BaseDataClient(request);
   const data = await client.login(username, password);
   return { client, data };
@@ -29,7 +37,9 @@ test.describe('Password policy API via frontend calls', () => {
     userCode = '';
   });
 
-  test('forced change, restricted token, role gate and admin reset', async ({ request }) => {
+  test('forced change, restricted token, role gate and admin reset', async ({
+    request,
+  }) => {
     admin = new BaseDataClient(request);
     await admin.login();
 
@@ -47,16 +57,26 @@ test.describe('Password policy API via frontend calls', () => {
     // New accounts start with NULL passwordChangedDate, so login is allowed
     // but returns a token that can only call the change endpoint.
     const first = await loginAs(request, userCode, '123');
-    expect(first.data.requiresPasswordChange, 'new account requires change').toBe(true);
+    expect(
+      first.data.requiresPasswordChange,
+      'new account requires change',
+    ).toBe(true);
 
-    const blockedList = await first.client.raw('GET', '/system/user/list?page=1&pageSize=1');
+    const blockedList = await first.client.raw(
+      'GET',
+      '/system/user/list?page=1&pageSize=1',
+    );
     expect(blockedList.status, 'restricted token cannot read users').toBe(403);
 
-    const changed = await first.client.ok<LoginData>('POST', '/auth/change-password', {
-      confirmPassword: FIRST_PASSWORD,
-      currentPassword: '123',
-      newPassword: FIRST_PASSWORD,
-    });
+    const changed = await first.client.ok<LoginData>(
+      'POST',
+      '/auth/change-password',
+      {
+        confirmPassword: FIRST_PASSWORD,
+        currentPassword: '123',
+        newPassword: FIRST_PASSWORD,
+      },
+    );
     expect(changed.accessToken, 'change returns a normal token').toBeTruthy();
     first.client.setToken(changed.accessToken);
 
@@ -68,19 +88,31 @@ test.describe('Password policy API via frontend calls', () => {
     expect(blockedReset.status, 'non-admin cannot reset passwords').toBe(403);
 
     const afterChange = await loginAs(request, userCode, FIRST_PASSWORD);
-    expect(afterChange.data.requiresPasswordChange, 'normal login after change').toBe(false);
+    expect(
+      afterChange.data.requiresPasswordChange,
+      'normal login after change',
+    ).toBe(false);
 
     // Admin reset sets the literal default password and forces another change.
-    await admin.ok('POST', `/system/user/${encodeURIComponent(userCode)}/reset-password`);
+    await admin.ok(
+      'POST',
+      `/system/user/${encodeURIComponent(userCode)}/reset-password`,
+    );
     const oldPassword = new BaseDataClient(request);
     const rejected = await oldPassword.raw('POST', '/auth/login', {
       username: userCode,
       password: FIRST_PASSWORD,
     });
-    expect(rejected.body?.code, 'old password is rejected after reset').not.toBe(0);
+    expect(
+      rejected.body?.code,
+      'old password is rejected after reset',
+    ).not.toBe(0);
 
     const afterResetDefault = await loginAs(request, userCode, '123');
-    expect(afterResetDefault.data.requiresPasswordChange, 'reset forces change').toBe(true);
+    expect(
+      afterResetDefault.data.requiresPasswordChange,
+      'reset forces change',
+    ).toBe(true);
 
     const changedAgain = await afterResetDefault.client.ok<LoginData>(
       'POST',
@@ -94,6 +126,9 @@ test.describe('Password policy API via frontend calls', () => {
     afterResetDefault.client.setToken(changedAgain.accessToken);
 
     const finalLogin = await loginAs(request, userCode, SECOND_PASSWORD);
-    expect(finalLogin.data.requiresPasswordChange, 'final login is normal').toBe(false);
+    expect(
+      finalLogin.data.requiresPasswordChange,
+      'final login is normal',
+    ).toBe(false);
   });
 });

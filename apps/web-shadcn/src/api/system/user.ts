@@ -59,7 +59,7 @@ export namespace SystemUserApi {
   export interface UserExportPage {
     hasMore: boolean;
     items: SystemUserExport[];
-    nextAfter?: string | null;
+    nextAfter?: null | string;
     /** Populated only for the first page. */
     total: number;
   }
@@ -75,7 +75,10 @@ async function getUserList(params: Recordable<any>) {
   if (USE_SAMPLE_DATA) {
     return querySampleUsers(params);
   }
-  return requestClient.get<Array<SystemUserApi.SystemUser>>('/system/user/list', { params });
+  return requestClient.get<Array<SystemUserApi.SystemUser>>(
+    '/system/user/list',
+    { params },
+  );
 }
 
 /**
@@ -89,10 +92,13 @@ async function getUserExportPage(
   if (USE_SAMPLE_DATA) {
     return querySampleUserExportPage(params.after, params.limit);
   }
-  return requestClient.get<SystemUserApi.UserExportPage>('/system/user/export-page', {
-    params,
-    signal,
-  });
+  return requestClient.get<SystemUserApi.UserExportPage>(
+    '/system/user/export-page',
+    {
+      params,
+      signal,
+    },
+  );
 }
 
 /**
@@ -116,7 +122,10 @@ async function createUser(data: Omit<SystemUserApi.SystemUser, 'id'>) {
  * @param id User ID
  * @param data User data
  */
-async function updateUser(userCode: string, data: Omit<SystemUserApi.SystemUser, 'userCode'>) {
+async function updateUser(
+  userCode: string,
+  data: Omit<SystemUserApi.SystemUser, 'userCode'>,
+) {
   if (USE_SAMPLE_DATA) {
     return updateSampleUser(userCode, data);
   }

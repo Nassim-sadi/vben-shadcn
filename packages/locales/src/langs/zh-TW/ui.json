@@ -11,7 +11,7 @@
     "sizeLimit": "檔案大小不能超過 {0}MB",
     "previewWarning": "無法開啟檔案，沒有可用的URL或預覽地址"
   },
-"actionTitle": {
+  "actionTitle": {
     "edit": "修改{0}",
     "create": "新增{0}",
     "delete": "删除{0}",

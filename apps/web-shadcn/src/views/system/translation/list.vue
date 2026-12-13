@@ -9,33 +9,41 @@ import type { SystemTranslationApi } from '#/api';
 
 import { onMounted, onUnmounted, ref } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
-
-import { useAccess } from '@vben/access';
-import { Page } from '@vben/common-ui';
 import { toast } from 'vue-sonner';
 
+import { useAccess } from '@vben/access';
+import { Page, useVbenModal } from '@vben/common-ui';
+import { Plus } from '@vben/icons';
+
 import { confirm as vbenConfirm } from '@vben-core/popup-ui';
+import { Button } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   clearI18nCache,
+  deleteTranslationKey,
   getTranslationMatrix,
   saveTranslationMatrix,
 } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
+import { useTableFilters } from '#/composables/useTableFilters';
 import { $t } from '#/locales';
 
-import { useTableFilters } from '#/composables/useTableFilters';
 import {
   useRuntimeMatrixLanguages,
   useTranslationMatrixColumns,
   useTranslationMatrixFormSchema,
 } from './data';
+import Form from './modules/form.vue';
 
 type MatrixRow = SystemTranslationApi.MatrixItem;
 
 const { hasAccessByCodes } = useAccess();
 const canEdit = () => hasAccessByCodes(['SystemTranslation:edit']);
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
 
 const languages = ref(useRuntimeMatrixLanguages());
 const originalCells = ref(new Map<string, string>());
@@ -47,7 +55,12 @@ const loadedPage: { currentPage: number; pageSize: number } = {
 let lastResult: SystemTranslationApi.MatrixResponse | undefined;
 let pageChangeConfirming = false;
 const columnsFactory = () =>
-  useTranslationMatrixColumns(languages.value, onActionClick, canEdit, isRowDirty);
+  useTranslationMatrixColumns(
+    languages.value,
+    onActionClick,
+    canEdit,
+    isRowDirty,
+  );
 
 function sameLanguages(
   left: SystemTranslationApi.MatrixLanguage[],
@@ -131,6 +144,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
       zoom: true,
     },
+    // Adapter reads this to rebuild the dynamic language columns when the
+    // built-in "reset column width" toolbar tool is clicked.
+    resetColumnsFactory: columnsFactory,
   } as VxeTableGridOptions<MatrixRow>,
 });
 
@@ -227,51 +243,40 @@ async function saveRow(row: MatrixRow) {
   }
 }
 
-async function resetRow(row: MatrixRow) {
+async function onDeleteKey(row: MatrixRow) {
+  if (row.isSystem) {
+    toast.warning($t('system.translation.systemKeyProtected'));
+    return;
+  }
   try {
     await vbenConfirm({
-      content: $t('system.translation.resetHint'),
-      title: $t('system.translation.resetRow'),
+      content: $t('system.translation.deleteKeyConfirm', [row.translationKey]),
+      title: $t('system.translation.deleteKey'),
     });
   } catch {
     return;
   }
 
-  const values = Object.fromEntries(
-    languages.value.map((language) => [language.code, null]),
-  );
-  const versions = Object.fromEntries(
-    languages.value
-      .map((language) => [
-        language.code,
-        row.cells?.[language.code]?.version,
-      ])
-      .filter((entry): entry is [string, string] => Boolean(entry[1])),
-  );
-
   try {
-    await saveTranslationMatrix({
-      translationKey: row.translationKey,
-      values,
-      versions,
-    });
+    await deleteTranslationKey(row.translationKey);
     clearI18nCache();
-    toast.success($t('system.translation.saved'));
+    toast.success($t('system.translation.keyDeleted'));
     await gridApi.query();
   } catch (error) {
-    const message = matrixErrorMessage(error);
-    if (message) {
-      toast.error(message);
-    }
+    console.error(error);
   }
 }
 
 function onActionClick({ code, row }: OnActionClickParams<MatrixRow>) {
   if (code === 'save') {
     void saveRow(row);
-  } else if (code === 'reset') {
-    void resetRow(row);
+  } else if (code === 'deleteKey') {
+    void onDeleteKey(row);
   }
+}
+
+function onCreate() {
+  formModalApi.setData(null).open();
 }
 
 onBeforeRouteLeave(() => {
@@ -297,12 +302,13 @@ onUnmounted(() => {
 
 <template>
   <Page auto-content-height>
+    <FormModal @success="() => gridApi.query()" />
     <Grid :table-title="$t('system.translation.matrix')">
       <template #toolbar-tools>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
+        <Button v-if="canEdit()" type="primary" @click="onCreate">
+          <Plus class="size-5" />
+          {{ $t('system.translation.addKey') }}
+        </Button>
       </template>
     </Grid>
   </Page>

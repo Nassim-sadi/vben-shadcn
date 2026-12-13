@@ -25,9 +25,7 @@ const isCalculated = computed(() => !!formRenderProps.isCalculated);
 const showExpandArrow = computed(
   () => showCollapseButton.value && (canCollapse.value || !isCalculated.value),
 );
-const actionLayout = computed(
-  () => unref(rootProps).actionLayout || 'rowEnd',
-);
+const actionLayout = computed(() => unref(rootProps).actionLayout || 'rowEnd');
 
 const collapsed = defineModel({ default: false });
 
@@ -188,10 +186,7 @@ defineExpose({
     <VbenExpandableArrow
       v-if="showExpandArrow"
       :class="
-        cn(
-          'ml-[-0.3em]',
-          !canCollapse && 'pointer-events-none invisible',
-        )
+        cn('ml-[-0.3em]', !canCollapse && 'pointer-events-none invisible')
       "
       v-model:model-value="collapsed"
     >

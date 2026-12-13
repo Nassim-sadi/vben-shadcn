@@ -16,10 +16,9 @@ import { Button } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteClass, getClassesList } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
+import { useTableFilters } from '#/composables/useTableFilters';
 import { $t } from '#/locales';
 
-import { useTableFilters } from '#/composables/useTableFilters';
 import { useClassesColumns, useClassesGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -30,7 +29,9 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const columnsFactory = () => useClassesColumns(onActionClick);
 
-const { formOptions } = useTableFilters({ getSchema: useClassesGridFormSchema });
+const { formOptions } = useTableFilters({
+  getSchema: useClassesGridFormSchema,
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions,
@@ -121,14 +122,13 @@ function refreshGrid() {
     <FormModal @success="refreshGrid" />
     <Grid :table-title="$t('system.classes.list')">
       <template #toolbar-tools>
-        <Button v-if="hasAccessByCodes(['BaseClasses:create'])" @click="onCreate">
+        <Button
+          v-if="hasAccessByCodes(['BaseClasses:create'])"
+          @click="onCreate"
+        >
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.classes.name')]) }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
     </Grid>
   </Page>

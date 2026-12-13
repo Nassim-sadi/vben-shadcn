@@ -16,11 +16,7 @@ function readSavedWidths(key: string): Record<string, number> {
     if (!parsed || typeof parsed !== 'object') return {};
     const result: Record<string, number> = {};
     for (const [field, width] of Object.entries(parsed)) {
-      if (
-        typeof width === 'number' &&
-        Number.isFinite(width) &&
-        width > 0
-      ) {
+      if (typeof width === 'number' && Number.isFinite(width) && width > 0) {
         result[field] = width;
       }
     }
@@ -31,10 +27,7 @@ function readSavedWidths(key: string): Record<string, number> {
   return {};
 }
 
-function writeSavedWidths(
-  key: string,
-  widths: Record<string, number>,
-): void {
+function writeSavedWidths(key: string, widths: Record<string, number>): void {
   if (typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(key, JSON.stringify(widths));
@@ -64,11 +57,11 @@ function applyMeasuredDefaults(
 
   const saved = readSavedWidths(storageKey);
   const headerCols = root.querySelectorAll('.vxe-header--column');
-  if (!headerCols.length) return columns;
+  if (headerCols.length === 0) return columns;
 
   const measured = new Map<string, number>();
   headerCols.forEach((headerCol, index) => {
-    const colid = headerCol.getAttribute('data-colid');
+    const colid = headerCol.dataset.colid;
     const cell = headerCol.querySelector('.vxe-cell');
     if (!cell) return;
     const width = measureHeaderWidth(cell);
@@ -85,7 +78,7 @@ function applyMeasuredDefaults(
     if (!field) return column;
     if (saved[field] !== undefined) return column;
     if (typeof column?.width === 'number') return column;
-    const colid = column?.id != null ? String(column.id) : undefined;
+    const colid = column?.id == null ? undefined : String(column.id);
     const width =
       (colid && measured.get(colid)) ?? measured.get(`__index_${index}`);
     if (typeof width !== 'number') return column;
@@ -109,12 +102,10 @@ export function useTableColumnWidths() {
   const route = useRoute();
   const storageKey = computed(() => getStorageKey(route.path));
 
-  function applySavedWidths(
-    columns: Array<any> | undefined,
-  ): Array<any> {
+  function applySavedWidths(columns: Array<any> | undefined): Array<any> {
     if (!columns) return [];
     const saved = readSavedWidths(storageKey.value);
-    if (!Object.keys(saved).length) return columns;
+    if (Object.keys(saved).length === 0) return columns;
     return columns.map((column) => {
       const field = column?.field;
       if (field && saved[field] !== undefined) {
@@ -148,10 +139,8 @@ export function useTableColumnWidths() {
   }
 
   return {
-    applyMeasuredDefaults: (
-      gridApi: any,
-      columns: Array<any> | undefined,
-    ) => applyMeasuredDefaults(gridApi, columns, storageKey.value),
+    applyMeasuredDefaults: (gridApi: any, columns: Array<any> | undefined) =>
+      applyMeasuredDefaults(gridApi, columns, storageKey.value),
     applySavedWidths,
     handleResize,
     resetWidths,

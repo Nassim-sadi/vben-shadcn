@@ -61,6 +61,7 @@ const FORM_SLOT_PREFIX = 'form-';
 
 const TOOLBAR_ACTIONS = 'toolbar-actions';
 const TOOLBAR_TOOLS = 'toolbar-tools';
+const TOOLBAR_TOOL_SUFFIX = 'toolbar-tool-suffix';
 const TABLE_TITLE = 'table-title';
 
 const gridRef = useTemplateRef<VxeGridInstance>('gridRef');
@@ -152,7 +153,8 @@ const [Form, formApi] = useTableForm({
   submitButtonOptions: {
     content: computed(() => $t('common.search')),
   },
-  wrapperClass: 'min-w-0 w-full max-w-full box-border flex-wrap gap-x-3 gap-y-2',
+  wrapperClass:
+    'min-w-0 w-full max-w-full box-border flex-wrap gap-x-3 gap-y-2',
 });
 
 const showTableTitle = computed(() => {
@@ -200,6 +202,7 @@ const toolbarOptions = computed(() => {
       ? { buttons: TOOLBAR_ACTIONS }
       : {}),
     ...(hasSlotTools ? { tools: TOOLBAR_TOOLS } : {}),
+    toolSuffix: TOOLBAR_TOOL_SUFFIX,
   };
   return { toolbarConfig };
 });
@@ -303,6 +306,14 @@ function onSearchBtnClick() {
   props.api?.toggleSearchForm?.();
 }
 
+function onResetColumnWidthClick() {
+  // Handled by the app's grid adapter (saved column widths live there).
+  onToolbarToolClick({
+    code: 'resetColumnWidth',
+    tool: null,
+  } as unknown as VxeGridDefines.ToolbarToolClickEventParams);
+}
+
 const events = computed(() => {
   return {
     ...gridEvents.value,
@@ -315,9 +326,14 @@ const delegatedSlots = computed(() => {
 
   for (const key of Object.keys(slots)) {
     if (
-      !['empty', 'form', 'loading', TOOLBAR_ACTIONS, TOOLBAR_TOOLS].includes(
-        key,
-      )
+      ![
+        'empty',
+        'form',
+        'loading',
+        TOOLBAR_ACTIONS,
+        TOOLBAR_TOOL_SUFFIX,
+        TOOLBAR_TOOLS,
+      ].includes(key)
     ) {
       resultSlots.push(key);
     }
@@ -460,7 +476,12 @@ onUnmounted(() => {
 
 <template>
   <div
-    :class="cn('h-full w-full min-w-0 max-w-full box-border rounded-md bg-card', className)"
+    :class="
+      cn(
+        'h-full w-full min-w-0 max-w-full box-border rounded-md bg-card',
+        className,
+      )
+    "
   >
     <VxeGrid
       ref="gridRef"
@@ -502,11 +523,18 @@ onUnmounted(() => {
         <VxeButton
           icon="vxe-icon-search"
           circle
-          class="ml-2"
+          class="ml-2" :class="[showSearchForm ? 'vxe-toolbar-search--active' : '']"
           v-if="gridOptions?.toolbarConfig?.search && !!formOptions"
-          :status="showSearchForm ? 'primary' : undefined"
           :title="$t('common.search')"
           @click="onSearchBtnClick"
+        />
+      </template>
+      <template #toolbar-tool-suffix>
+        <VxeButton
+          icon="vxe-icon-recover"
+          circle
+          :title="$t('ui.actionTitle.resetColumnWidth')"
+          @click="onResetColumnWidthClick"
         />
       </template>
 

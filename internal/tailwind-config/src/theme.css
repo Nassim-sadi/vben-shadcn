@@ -65,6 +65,11 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-accent-hover: hsl(var(--accent-hover));
   --color-accent-lighter: hsl(var(--accent-lighter));
+  --color-brand-accent: hsl(var(--brand-accent));
+  --color-brand-accent-dark: hsl(var(--brand-accent-dark));
+  --color-brand-accent-foreground: hsl(var(--brand-accent-foreground));
+  --color-brand-accent-hover: hsl(var(--brand-accent-hover));
+  --color-brand-accent-lighter: hsl(var(--brand-accent-lighter));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-input-background: hsl(var(--input-background));

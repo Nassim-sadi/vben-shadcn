@@ -16,7 +16,7 @@ export default defineConfig({
   dts: {
     resolver: 'tsc',
   },
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/plugins/index.ts'],
   format: ['esm'],
   hooks: {
     'build:done': async (context) => {

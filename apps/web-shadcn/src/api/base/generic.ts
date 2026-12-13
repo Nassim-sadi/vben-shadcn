@@ -37,7 +37,9 @@ async function updateBase(module: string, key: string, data: Recordable<any>) {
 
 /** Generic delete endpoint; `key` is the encoded natural/primary key. */
 async function deleteBase(module: string, key: string) {
-  return requestClient.delete<boolean>(`/base/${module}/${encodeURIComponent(key)}`);
+  return requestClient.delete<boolean>(
+    `/base/${module}/${encodeURIComponent(key)}`,
+  );
 }
 
 export { createBase, deleteBase, getBaseList, updateBase };

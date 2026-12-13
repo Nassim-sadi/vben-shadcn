@@ -79,7 +79,9 @@ async function fetchApi<T>(path: string): Promise<T> {
 }
 
 /** Anonymous, public bundle. Plain fetch: i18n loads before Pinia/requestClient. */
-export async function fetchI18nBundle(lang: string): Promise<I18nBundleResponse> {
+export async function fetchI18nBundle(
+  lang: string,
+): Promise<I18nBundleResponse> {
   return await fetchApi<I18nBundleResponse>(
     `/i18n/messages?lang=${encodeURIComponent(lang)}`,
   );

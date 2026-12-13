@@ -13,7 +13,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <div class="flex flex-col py-4">
+  <div class="flex flex-col py-4 min-w-0">
     <h3 class="mb-3 leading-none font-semibold tracking-tight">
       {{ title }}
     </h3>

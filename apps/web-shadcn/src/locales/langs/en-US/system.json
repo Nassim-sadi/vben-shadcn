@@ -282,7 +282,9 @@
       "normal": "Text",
       "none": "None"
     },
-    "badgeVariants": "Badge Style"
+    "badgeVariants": "Badge Style",
+    "menuNameKey": "Menu Name Key",
+    "menuNameKeyHelp": "Optional i18n key (e.g. system.user.title). When present, menu title is resolved by key."
   },
   "role": {
     "title": "Role Management",
@@ -384,7 +386,16 @@
     "keyRequired": "Translation key is required.",
     "valueSpecial": "Text cannot contain the at sign or pipe character, and braces must be balanced.",
     "resetHint": "Use Reset to default to hide this override and fall back to JSON.",
-    "savedRefresh": "Saved. Refresh the page to apply translations."
+    "savedRefresh": "Saved. Refresh the page to apply translations.",
+    "addKey": "Add Key",
+    "deleteKey": "Delete key",
+    "keyPlaceholder": "e.g. page.custom.myTitle",
+    "modulePlaceholder": "e.g. page",
+    "deleteKeyConfirm": "Delete custom key {0}? Existing translations for this key will be disabled.",
+    "systemKeyProtected": "System/bundled keys cannot be deleted.",
+    "keyCreated": "Key created.",
+    "keyDeleted": "Key deleted.",
+    "keyExists": "This translation key already exists."
   },
   "setting": {
     "title": "Settings",
@@ -398,6 +409,7 @@
     "operation": "Operation",
     "appTitle": "Application Title",
     "appLogo": "Logo",
+    "appFavicon": "Favicon",
     "appLoginImage": "Login Page Image",
     "appLoginTitle": "Login Page Title",
     "appLoginDescription": "Login Page Description",
@@ -413,7 +425,16 @@
     "imagePreview": "Branding image preview",
     "groupBranding": "Branding",
     "groupLogin": "Login Page",
-    "groupCopyright": "Copyright"
+    "groupCopyright": "Copyright",
+    "brandingDesc": "Name and icons used in the header and browser tab.",
+    "appTitleDesc": "Shown in the browser tab and the header.",
+    "appFaviconDesc": "Small icon shown on the browser tab.",
+    "loginDesc": "Background image and the text shown below it.",
+    "appLoginTitleDesc": "Optional. Shown below the login image.",
+    "appLoginDescriptionDesc": "Optional. Shown under the title.",
+    "copyrightDesc": "Footer line on the login page.",
+    "copyrightEnableDesc": "Turn off to hide the whole copyright line.",
+    "copyrightIcpLinkDesc": "Where the registration number links to. Optional."
   },
   "log": {
     "title": "Logs",

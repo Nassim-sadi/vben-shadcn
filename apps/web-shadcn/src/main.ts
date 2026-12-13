@@ -1,4 +1,8 @@
-import { initPreferences, preferences, updatePreferences } from '@vben/preferences';
+import {
+  initPreferences,
+  preferences,
+  updatePreferences,
+} from '@vben/preferences';
 import { unmountGlobalLoading } from '@vben/utils';
 
 import { overridesPreferences } from './preferences';
@@ -19,9 +23,9 @@ async function initApplication() {
     overrides: overridesPreferences,
   });
 
-  // accessMode 是结构性选择（菜单由后端 /menu/all 按角色下发），
-  // vben 的偏好缓存优先级高于 overrides，旧缓存会把 frontend 留在
-  // localStorage 里 —— 这里强制对齐 overrides，并把修正写回缓存。
+  // accessMode is a structural selection (the menu is delivered by the backend /menu/all by role),
+  // vben's preference cache priority is higher than overrides, the old cache will leave the frontend in
+  // In localStorage -this forces alignment overrides and writes the corrections back to the cache.
   if (
     overridesPreferences.app?.accessMode &&
     preferences.app.accessMode !== overridesPreferences.app.accessMode

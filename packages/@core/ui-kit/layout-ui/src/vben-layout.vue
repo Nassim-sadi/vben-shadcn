@@ -681,7 +681,11 @@ const layoutStaticHeaderTarget = `#${idLayoutStaticHeader}`;
                   class="text-foreground size-4"
                   icon="ep:fold"
                 />
-                <IconifyIcon v-else class="text-foreground size-4" icon="ep:expand" />
+                <IconifyIcon
+                  v-else
+                  class="text-foreground size-4"
+                  icon="ep:expand"
+                />
               </VbenIconButton>
             </template>
             <slot name="header"></slot>

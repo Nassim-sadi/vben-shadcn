@@ -1,5 +1,8 @@
 {
   "auth": {
+    "avatar": "Avatar",
+    "avatarUpdated": "Avatar mis à jour",
+    "changeAvatar": "Changer l'avatar",
     "changePassword": "Changer le mot de passe",
     "changePasswordSubtitle": "Choisissez un mot de passe personnel avant de continuer.",
     "changePasswordTitle": "Changez votre mot de passe",
@@ -8,16 +11,32 @@
     "confirmNewPassword": "Confirmer le nouveau mot de passe",
     "currentPassword": "Mot de passe actuel",
     "currentPasswordRequired": "Veuillez saisir votre mot de passe actuel.",
+    "desc": "Description",
     "forgetPassword": "Mot de passe oublié",
+    "gender": "Sexe",
+    "genderFemale": "Féminin",
+    "genderMale": "Masculin",
+    "genderUnknown": "Inconnu",
     "login": "Connexion",
+    "mobile": "Mobile",
+    "mobileNumbersOnly": "Le numéro de mobile doit contenir uniquement des chiffres.",
     "newPassword": "Nouveau mot de passe",
     "passwordCannotBeDefault": "Le mot de passe ne peut pas être 123.",
     "passwordMinLength": "Le mot de passe doit comporter au moins 8 caractères.",
     "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+    "passwordRequireLetter": "Le mot de passe doit contenir au moins une lettre.",
+    "passwordRequireNumber": "Le mot de passe doit contenir au moins un chiffre.",
+    "passwordRequireSpecial": "Le mot de passe doit contenir au moins un caractère spécial.",
     "profile": "Profil",
+    "profileBasic": "Infos de base",
+    "profileUpdated": "Profil mis à jour",
     "qrcodeLogin": "Connexion par QR code",
+    "realName": "Nom",
     "register": "S'inscrire",
-    "sendingCode": "Le code SMS est en cours d'envoi..."
+    "roles": "Rôles",
+    "save": "Enregistrer",
+    "sendingCode": "Le code SMS est en cours d'envoi...",
+    "username": "Nom d'utilisateur"
   },
   "dashboard": {
     "analytics": {

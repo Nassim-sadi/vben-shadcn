@@ -121,7 +121,7 @@ const logoSrc = computed(() => {
             <img
               :alt="appName"
               :src="sloganImage"
-              class="h-64 w-2/5 animate-float"
+              class="h-64 w-2/5 animate-float login-image"
             />
           </template>
           <SloganIcon v-else :alt="appName" class="h-64 w-2/5 animate-float" />
@@ -191,6 +191,18 @@ const logoSrc = computed(() => {
       #07070915 64%
     );
     filter: blur(100px);
+  }
+}
+
+.login-image {
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 30%))
+    drop-shadow(0 8px 16px rgb(0 0 0 / 10%));
+}
+
+.dark {
+  .login-image {
+    filter: drop-shadow(0 4px 4px rgb(255 255 255 / 50%))
+      drop-shadow(0 8px 16px rgb(255 255 255 / 20%));
   }
 }
 </style>

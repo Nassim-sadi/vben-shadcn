@@ -12,6 +12,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "build": "pnpm exec tsdown",
     "stub": "pnpm exec tsdown",
     "typecheck": "vue-tsc --noEmit"
   },
@@ -25,6 +26,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.mjs"
+    },
+    "./plugins": {
+      "types": "./src/plugins/index.ts",
+      "default": "./dist/plugins/index.mjs"
     }
   },
   "dependencies": {

@@ -17,11 +17,10 @@ import { Button } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteRole, getRoleList } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
+import { useTableFilters } from '#/composables/useTableFilters';
 import { TABLE } from '#/constants/table';
 import { $t } from '#/locales';
 
-import { useTableFilters } from '#/composables/useTableFilters';
 import { useColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
@@ -146,14 +145,13 @@ function onCreate() {
     <PermissionsModal @success="onRefresh" />
     <Grid :table-title="$t('system.role.list')">
       <template #toolbar-tools>
-        <Button v-if="hasAccessByCodes(['SystemRole:create'])" @click="onCreate">
+        <Button
+          v-if="hasAccessByCodes(['SystemRole:create'])"
+          @click="onCreate"
+        >
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.role.name')]) }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
     </Grid>
   </Page>

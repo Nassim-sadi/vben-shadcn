@@ -1,6 +1,10 @@
+import type { BuiltinThemePreset } from './constants';
 import type { Preferences } from './types';
 
-import { generatorColorVariables } from '@vben-core/shared/color';
+import {
+  generateBrandAccentCssVars,
+  generatorColorVariables,
+} from '@vben-core/shared/color';
 import { updateCSSVariables as executeUpdateCSSVariables } from '@vben-core/shared/utils';
 
 import { BUILT_IN_THEME_PRESETS } from './constants';
@@ -41,8 +45,9 @@ function updateCSSVariables(preferences: Preferences) {
 
   let builtinTypeColorPrimary: string | undefined = '';
 
+  const isDark = isDarkTheme(preferences.theme.mode);
+
   if (currentBuiltType) {
-    const isDark = isDarkTheme(preferences.theme.mode);
     // 设置不同主题的主要颜色
     const color = isDark
       ? currentBuiltType.darkPrimaryColor || currentBuiltType.primaryColor
@@ -61,6 +66,8 @@ function updateCSSVariables(preferences: Preferences) {
     // preferences.theme.colorPrimary = builtinTypeColorPrimary || colorPrimary;
     updateMainColorVariables(preferences);
   }
+
+  updateBrandAccentVariables(currentBuiltType, isDark);
 
   // 更新圆角
   if (Reflect.has(theme, 'radius')) {
@@ -116,6 +123,55 @@ function updateMainColorVariables(preference: Preferences) {
   });
 
   executeUpdateCSSVariables(colorVariables);
+}
+
+const BRAND_ACCENT_VAR_KEYS = [
+  '--brand-accent',
+  '--brand-accent-dark',
+  '--brand-accent-darker',
+  '--brand-accent-lighter',
+  '--brand-accent-hover',
+  '--brand-accent-foreground',
+] as const;
+
+/**
+ * Update or clear `--brand-accent*` CSS variables on `:root` according to the
+ * active preset and light/dark mode.
+ */
+function updateBrandAccentVariables(
+  preset: BuiltinThemePreset | undefined,
+  isDark: boolean,
+) {
+  const rootStyle = document.documentElement.style;
+  const vars = preset ? generateBrandAccentCssVars(preset, isDark) : {};
+
+  if (Object.keys(vars).length === 0) {
+    // Fallback to primary color when preset has no accentColor
+    const computedStyle = getComputedStyle(document.documentElement);
+    const primary = computedStyle.getPropertyValue('--primary').trim();
+    if (primary) {
+      const primaryHsl = primary;
+      const primaryDark = computedStyle.getPropertyValue('--primary-600').trim() || primaryHsl;
+      const primaryDarker = computedStyle.getPropertyValue('--primary-700').trim() || primaryHsl;
+      const primaryLighter = computedStyle.getPropertyValue('--primary-100').trim() || primaryHsl;
+      const primaryHover = computedStyle.getPropertyValue('--primary-600').trim() || primaryHsl;
+      const primaryForeground = computedStyle.getPropertyValue('--primary-foreground').trim() || '0 0% 98%';
+
+      rootStyle.setProperty('--brand-accent', primaryHsl);
+      rootStyle.setProperty('--brand-accent-dark', primaryDark);
+      rootStyle.setProperty('--brand-accent-darker', primaryDarker);
+      rootStyle.setProperty('--brand-accent-lighter', primaryLighter);
+      rootStyle.setProperty('--brand-accent-hover', primaryHover);
+      rootStyle.setProperty('--brand-accent-foreground', primaryForeground);
+    } else {
+      BRAND_ACCENT_VAR_KEYS.forEach((key) => rootStyle.removeProperty(key));
+    }
+    return;
+  }
+
+  Object.entries(vars).forEach(([key, value]) => {
+    rootStyle.setProperty(key, value);
+  });
 }
 
 function isDarkTheme(theme: string) {

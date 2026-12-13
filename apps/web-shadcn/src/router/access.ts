@@ -1,6 +1,7 @@
 import type {
   ComponentRecordType,
   GenerateMenuAndRoutesOptions,
+  RouteRecordStringComponent,
 } from '@vben/types';
 
 import { toast } from 'vue-sonner';
@@ -10,9 +11,29 @@ import { preferences } from '@vben/preferences';
 
 import { getAllMenusApi } from '#/api';
 import { BasicLayout, IFrameView } from '#/layouts';
-import { $t } from '#/locales';
+import { $t, $te } from '#/locales';
 
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue');
+
+function localizeMenuTitles(
+  routes: RouteRecordStringComponent[],
+): RouteRecordStringComponent[] {
+  return routes.map((route) => {
+    const meta = { ...route.meta } as any;
+    const titleKey = (meta.titleKey ?? meta.titleI18nKey) as string | undefined;
+    if (titleKey && $te(titleKey)) {
+      meta.title = $t(titleKey);
+    } else if (typeof meta.title === 'string' && $te(meta.title)) {
+      // Backward-compatible: some menus store i18n key in title.
+      meta.title = $t(meta.title);
+    }
+    const next = { ...route, meta } as RouteRecordStringComponent;
+    if (Array.isArray(route.children) && route.children.length > 0) {
+      next.children = localizeMenuTitles(route.children);
+    }
+    return next;
+  });
+}
 
 async function generateAccess(
   options: GenerateMenuAndRoutesOptions,
@@ -34,7 +55,8 @@ async function generateAccess(
             duration: 1500,
           });
       try {
-        return await getAllMenusApi();
+        const menus = await getAllMenusApi();
+        return localizeMenuTitles(menus);
       } finally {
         if (toastId) {
           toast.dismiss(toastId);

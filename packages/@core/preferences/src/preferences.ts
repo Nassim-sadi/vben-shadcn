@@ -11,9 +11,17 @@ import type {
 import { markRaw, reactive, readonly, watch } from 'vue';
 
 import { MemoryStorageDriver, StorageManager } from '@vben-core/shared/cache';
-import { isMacOs, merge, mergeWithArrayOverride } from '@vben-core/shared/utils';
+import {
+  isMacOs,
+  merge,
+  mergeWithArrayOverride,
+} from '@vben-core/shared/utils';
 
-import { breakpointsTailwind, useBreakpoints, useDebounceFn } from '@vueuse/core';
+import {
+  breakpointsTailwind,
+  useBreakpoints,
+  useDebounceFn,
+} from '@vueuse/core';
 
 import { defaultPreferences } from './config';
 import { updateCSSVariables } from './update-css-variables';
@@ -47,21 +55,29 @@ class PreferenceManager {
    * Clear all cached preferences
    */
   clearCache = async () => {
-    await Promise.all(Object.values(STORAGE_KEYS).map((key) => this.cache.removeItem(key)));
+    await Promise.all(
+      Object.values(STORAGE_KEYS).map((key) => this.cache.removeItem(key)),
+    );
   };
 
   /**
    * Get extended preferences
    */
-  getCustomPreferences = <TCustomPreferences extends object = CustomPreferencesRecord>() => {
+  getCustomPreferences = <
+    TCustomPreferences extends object = CustomPreferencesRecord,
+  >() => {
     return readonly(this.customState) as Readonly<TCustomPreferences>;
   };
 
   /**
    * Get initialization extension preferences
    */
-  getInitialCustomPreferences = <TCustomPreferences extends object = CustomPreferencesRecord>() => {
-    return this.cloneValue(this.initialCustomPreferences) as Readonly<TCustomPreferences>;
+  getInitialCustomPreferences = <
+    TCustomPreferences extends object = CustomPreferencesRecord,
+  >() => {
+    return this.cloneValue(
+      this.initialCustomPreferences,
+    ) as Readonly<TCustomPreferences>;
   };
 
   /**
@@ -81,7 +97,9 @@ class PreferenceManager {
   /**
    * Get extended preference configuration
    */
-  getPreferencesExtension = <TCustomPreferences extends object = CustomPreferencesRecord>() => {
+  getPreferencesExtension = <
+    TCustomPreferences extends object = CustomPreferencesRecord,
+  >() => {
     return this.customPreferencesExtension
       ? (this.cloneValue(this.customPreferencesExtension) as Readonly<
           PreferencesExtension<TCustomPreferences>
@@ -95,7 +113,9 @@ class PreferenceManager {
    * @param options.namespace -Namespace, used to isolate the configuration of different applications
    * @param options.overrides -Preferences to override
    */
-  initPreferences = async <TCustomPreferences extends object = CustomPreferencesRecord>({
+  initPreferences = async <
+    TCustomPreferences extends object = CustomPreferencesRecord,
+  >({
     namespace,
     overrides,
     extension,
@@ -168,7 +188,9 @@ class PreferenceManager {
    * Update extension preferences
    * @param updates -Extension preferences to update
    */
-  updateCustomPreferences = <TCustomPreferences extends object = CustomPreferencesRecord>(
+  updateCustomPreferences = <
+    TCustomPreferences extends object = CustomPreferencesRecord,
+  >(
     updates: DeepPartial<TCustomPreferences>,
   ) => {
     if (!this.customPreferencesExtension) {
@@ -196,7 +218,11 @@ class PreferenceManager {
     // Note: mergeWithArrayOverride must be used instead of merge.
     // The semantics of defu(merge) for the array is concat append, which will cause widget.order, etc.
     // Array fields are appended repeatedly every time updatePreferences is called, expanding exponentially.
-    const mergedState = mergeWithArrayOverride({}, updates, markRaw(this.state));
+    const mergedState = mergeWithArrayOverride(
+      {},
+      updates,
+      markRaw(this.state),
+    );
     Object.assign(this.state, mergedState);
 
     // Perform an update based on the updated value
@@ -213,10 +239,9 @@ class PreferenceManager {
 
     if (value && typeof value === 'object') {
       return Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).map(([key, nestedValue]) => [
-          key,
-          this.cloneValue(nestedValue),
-        ]),
+        Object.entries(value as Record<string, unknown>).map(
+          ([key, nestedValue]) => [key, this.cloneValue(nestedValue)],
+        ),
       ) as T;
     }
 
@@ -230,11 +255,17 @@ class PreferenceManager {
   private handleUpdates(updates: DeepPartial<Preferences>) {
     const { theme, app } = updates;
 
-    if (theme && (Object.keys(theme).length > 0 || Reflect.has(theme, 'fontSize'))) {
+    if (
+      theme &&
+      (Object.keys(theme).length > 0 || Reflect.has(theme, 'fontSize'))
+    ) {
       updateCSSVariables(this.state);
     }
 
-    if (app && (Reflect.has(app, 'colorGrayMode') || Reflect.has(app, 'colorWeakMode'))) {
+    if (
+      app &&
+      (Reflect.has(app, 'colorGrayMode') || Reflect.has(app, 'colorWeakMode'))
+    ) {
       this.updateColorMode(this.state);
     }
   }
@@ -250,7 +281,10 @@ class PreferenceManager {
     return Math.abs(value - Math.round(value)) < epsilon;
   }
 
-  private isValidCustomPreferenceValue(field: CustomPreferencesField, value: unknown) {
+  private isValidCustomPreferenceValue(
+    field: CustomPreferencesField,
+    value: unknown,
+  ) {
     switch (field.component) {
       case 'number': {
         if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -285,7 +319,10 @@ class PreferenceManager {
         return true;
       }
       case 'select': {
-        return typeof value === 'string' && field.options.some((option) => option.value === value);
+        return (
+          typeof value === 'string' &&
+          field.options.some((option) => option.value === value)
+        );
       }
       case 'switch': {
         return typeof value === 'boolean';
@@ -319,7 +356,9 @@ class PreferenceManager {
     Object.assign(this.customState, preferences);
   }
 
-  private resolveCustomPreferencesDefaults(extension: null | PreferencesExtension<any>) {
+  private resolveCustomPreferencesDefaults(
+    extension: null | PreferencesExtension<any>,
+  ) {
     if (!extension) {
       return {};
     }
@@ -334,14 +373,20 @@ class PreferenceManager {
   }
 
   private resolveNumericConstraint(value: unknown) {
-    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+    return typeof value === 'number' && Number.isFinite(value)
+      ? value
+      : undefined;
   }
 
   /**
    * Clean bloated array fields in cache (keep first occurrence of element)
    * Used to fix dirty data caused by concat append when merging arrays in earlier versions of defu
    */
-  private sanitizeCachedArray(cached: Record<string, any>, group: string, field: string) {
+  private sanitizeCachedArray(
+    cached: Record<string, any>,
+    group: string,
+    field: string,
+  ) {
     const node = cached?.[group]?.[field];
     if (!Array.isArray(node) || node.length <= 1) return;
     const seen = new Set<unknown>();
@@ -355,7 +400,9 @@ class PreferenceManager {
     }
   }
 
-  private sanitizeCustomPreferences(updates: DeepPartial<CustomPreferencesRecord>) {
+  private sanitizeCustomPreferences(
+    updates: DeepPartial<CustomPreferencesRecord>,
+  ) {
     if (!this.customPreferencesExtension) {
       return {};
     }
@@ -365,7 +412,10 @@ class PreferenceManager {
     for (const field of this.customPreferencesExtension.fields) {
       const value = updates[field.key];
 
-      if (value !== undefined && this.isValidCustomPreferenceValue(field, value)) {
+      if (
+        value !== undefined &&
+        this.isValidCustomPreferenceValue(field, value)
+      ) {
         result[field.key] = value;
       }
     }

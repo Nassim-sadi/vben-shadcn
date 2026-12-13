@@ -75,11 +75,17 @@
     box-shadow: 0 0 0 1px hsl(var(--border));
   }
 
+  .vxe-pager--num-btn.is--active {
+    color: hsl(var(--brand-accent-foreground));
+    background-color: hsl(var(--brand-accent));
+    border-color: hsl(var(--brand-accent-dark));
+  }
+
   .vxe-pager--wrapper {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 0.25rem;
+    align-items: center;
   }
 
   .vxe-pager--sizes {
@@ -88,13 +94,13 @@
 
   .vxe-pager--sizes .vxe-select,
   .vxe-pager--sizes .vxe-input {
-    min-width: 7.5rem;
     width: auto;
+    min-width: 7.5rem;
   }
 
   .vxe-pager--jump .vxe-input {
-    min-width: 3.5rem;
     width: auto;
+    min-width: 3.5rem;
   }
 }
 
@@ -105,6 +111,17 @@
 .vxe-tools--operate {
   margin-right: 0.25rem;
   margin-left: 0.75rem;
+}
+
+/* Keep the reset-column-width tool visually grouped with the operate icons. */
+.vxe-toolbar .vxe-tools--wrapper:not(:empty) + .vxe-tools--operate {
+  margin-left: var(--vxe-ui-base-margin-gap-small, 0.5rem);
+}
+
+.vxe-toolbar .vxe-tool--prefix-wrapper:empty,
+.vxe-toolbar .vxe-tool--item-wrapper:empty,
+.vxe-toolbar .vxe-tool--suffix-wrapper:empty {
+  display: none;
 }
 
 .vxe-table-custom--checkbox-option:hover {
@@ -120,17 +137,20 @@
 }
 
 .vxe-table .vxe-body--row.row--current > .vxe-body--column:first-child {
-  box-shadow: inset 3px 0 0 hsl(var(--primary));
+  box-shadow: inset 3px 0 0 hsl(var(--brand-accent));
 }
 
 .vxe-toolbar .vxe-custom--wrapper > .vxe-button,
+.vxe-toolbar .vxe-tool--suffix-wrapper .vxe-button,
 .vxe-toolbar .vxe-tools--operate .vxe-button {
   color: hsl(var(--foreground));
 }
 
-.vxe-toolbar .vxe-custom--wrapper.is--active > .vxe-button {
-  background-color: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
+.vxe-toolbar .vxe-custom--wrapper.is--active > .vxe-button,
+.vxe-toolbar .vxe-button.vxe-toolbar-search--active {
+  color: hsl(var(--brand-accent-foreground));
+  background-color: hsl(var(--brand-accent));
+  border-color: hsl(var(--brand-accent-dark));
 }
 
 .vxe-table .vxe-sort--asc-btn,
@@ -156,9 +176,9 @@
 
 .vxe-tools--wrapper {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  align-items: center;
 }
 
 .vxe-tools--operate:not(:has(button)) {
@@ -194,6 +214,7 @@
   flex: 1 1 auto;
   min-height: 0;
 }
+
 .vxe-grid--layout-body-content-wrapper {
   overflow: hidden;
 }

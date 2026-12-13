@@ -29,7 +29,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal<null | BaseClassesApi.BaseClass>({
+const [Modal, modalApi] = useVbenModal<BaseClassesApi.BaseClass | null>({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {

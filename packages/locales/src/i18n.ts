@@ -116,26 +116,34 @@ async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
   });
 }
 
+function normalizeLocale(lang: string) {
+  const lower = lang?.toLowerCase?.();
+  if (lower === 'fr') return 'fr-FR';
+  return lang;
+}
+
 /**
  * Load locale messages
  * @param lang
  */
 async function loadLocaleMessages(lang: SupportedLanguagesType) {
-  if (unref(i18n.global.locale) === lang) {
-    return setI18nLanguage(lang);
+  const normalizedLang = normalizeLocale(lang) as SupportedLanguagesType;
+  if (unref(i18n.global.locale) === normalizedLang) {
+    return setI18nLanguage(normalizedLang);
   }
-  setSimpleLocale(lang);
+  setSimpleLocale(normalizedLang);
 
-  const message = await localesMap[lang]?.();
+  const message =
+    (await localesMap[normalizedLang]?.()) ?? (await localesMap[lang]?.());
 
   if (message?.default) {
-    i18n.global.setLocaleMessage(lang, message.default);
+    i18n.global.setLocaleMessage(normalizedLang, message.default);
   }
 
-  const mergeMessage = await loadMessages(lang);
-  i18n.global.mergeLocaleMessage(lang, mergeMessage);
+  const mergeMessage = await loadMessages(normalizedLang);
+  i18n.global.mergeLocaleMessage(normalizedLang, mergeMessage);
 
-  return setI18nLanguage(lang);
+  return setI18nLanguage(normalizedLang);
 }
 
 export {

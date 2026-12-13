@@ -28,7 +28,6 @@ import {
   moveDictData,
   moveDictType,
 } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
 import {
@@ -82,10 +81,7 @@ function selectType(styleCode: string, syncUrl = true) {
   }
 }
 
-function findTypeNode(
-  rows: TypeRow[],
-  styleCode: string,
-): TypeRow | undefined {
+function findTypeNode(rows: TypeRow[], styleCode: string): TypeRow | undefined {
   for (const row of rows) {
     if (row.styleCode === styleCode) {
       return row;
@@ -314,7 +310,7 @@ async function onTypeRowDragEnd({
     const newIndex = siblings.findIndex(
       (row) => row.styleCode === newRow.styleCode,
     );
-    if (newIndex >= 0) {
+    if (newIndex !== -1) {
       targetIndex = newIndex + offsetIndex;
     }
   }
@@ -378,7 +374,7 @@ async function onDataRowDragEnd({
     const newIndex = siblings.findIndex(
       (row) => row.subStyleCode === newRow.subStyleCode,
     );
-    if (newIndex < 0) {
+    if (newIndex === -1) {
       return;
     }
     targetIndex = newIndex + offsetIndex;
@@ -402,10 +398,7 @@ async function onDataRowDragEnd({
   }
 }
 
-function onTypeActionClick({
-  code,
-  row,
-}: OnActionClickParams<TypeRow>) {
+function onTypeActionClick({ code, row }: OnActionClickParams<TypeRow>) {
   switch (code) {
     case 'addData': {
       openDataForm(row.styleCode);
@@ -422,10 +415,7 @@ function onTypeActionClick({
   }
 }
 
-function onDataActionClick({
-  code,
-  row,
-}: OnActionClickParams<DataRow>) {
+function onDataActionClick({ code, row }: OnActionClickParams<DataRow>) {
   switch (code) {
     case 'delete': {
       void onDeleteData(row);
@@ -527,10 +517,6 @@ async function onDeleteData(row: DataRow) {
             <Plus class="size-5" />
             {{ $t('ui.actionTitle.create', [$t('system.dict.name')]) }}
           </Button>
-          <ResetColumnWidthButton
-            :columns-factory="typeColumnsFactory"
-            :grid-api="typeGridApi"
-          />
         </template>
       </TypeGrid>
     </template>
@@ -545,10 +531,6 @@ async function onDeleteData(row: DataRow) {
           <Plus class="size-5" />
           {{ $t('system.dict.addData') }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="dataColumnsFactory"
-          :grid-api="dataGridApi"
-        />
       </template>
     </DataGrid>
   </ColPage>
@@ -556,7 +538,7 @@ async function onDeleteData(row: DataRow) {
 
 <style>
 /* Match filter action button height (h-8) to the h-10 inputs */
-.vxe-grid--form-wrapper [data-expand-key="__actions__"] button {
+.vxe-grid--form-wrapper [data-expand-key='__actions__'] button {
   height: 2.5rem;
 }
 </style>

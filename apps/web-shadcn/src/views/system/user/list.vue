@@ -1,11 +1,12 @@
 <script lang="ts" setup>
+import type { Ref } from 'vue';
+
 import type { Recordable } from '@vben/types';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SystemDeptApi, SystemUserApi } from '#/api';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import type { Ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useAccess } from '@vben/access';
@@ -26,12 +27,7 @@ import {
   resetUserPassword,
   updateUser,
 } from '#/api';
-import {
-  Card,
-  InputSearch,
-  ResetColumnWidthButton,
-  SortDropdown,
-} from '#/components/ui/app';
+import { Card, InputSearch, SortDropdown } from '#/components/ui/app';
 import { TABLE } from '#/constants/table';
 import { $t } from '#/locales';
 
@@ -58,7 +54,9 @@ const inputSearchValue = ref('');
 const selectedDeptId = ref<string>('');
 const deptTreeRef = ref();
 const expandedDeptKeys = computed(
-  () => (deptTreeRef.value?.expanded as Ref<Array<number | string>> | undefined)?.value,
+  () =>
+    (deptTreeRef.value?.expanded as Ref<Array<number | string>> | undefined)
+      ?.value,
 );
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -78,7 +76,7 @@ const [AssignRoleModal, assignRoleModalApi] = useVbenModal({
 
 const EXPORT_PAGE_SIZE = 500;
 
-type ExportStatus = 'idle' | 'running' | 'done' | 'aborted' | 'error';
+type ExportStatus = 'aborted' | 'done' | 'error' | 'idle' | 'running';
 
 const exportState = ref<{
   loaded: number;
@@ -104,7 +102,12 @@ async function requestExportClose() {
   if (exportState.value.status !== 'running') {
     return true;
   }
-  if (!(await confirm($t('system.user.exportAbortConfirm'), $t('system.user.exportAbort')))) {
+  if (
+    !(await confirm(
+      $t('system.user.exportAbortConfirm'),
+      $t('system.user.exportAbort'),
+    ))
+  ) {
     return false;
   }
   exportController?.abort();
@@ -147,7 +150,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async ({ page, sort }, formValues: Recordable<any>) => {
           // vxe-grid passes the active sort as a single object, not an array.
-          const sortInfo = sort as { field?: string; order?: string } | undefined;
+          const sortInfo = sort as
+            | undefined
+            | { field?: string; order?: string };
           return await getUserList({
             page: page.currentPage,
             pageSize: page.pageSize,
@@ -188,7 +193,8 @@ async function setUserStatus(
   row: SystemUserApi.SystemUser,
   status: 0 | 1,
 ): Promise<boolean> {
-  const statusLabel = status === 1 ? $t('common.enabled') : $t('common.disabled');
+  const statusLabel =
+    status === 1 ? $t('common.enabled') : $t('common.disabled');
   if (
     !(await confirm(
       $t('page.system.user.confirmStatus', {
@@ -212,7 +218,10 @@ async function setUserStatus(
 }
 
 /** CellSwitch hook: return false to keep the old value. */
-async function onStatusChange(newStatus: number, row: SystemUserApi.SystemUser) {
+async function onStatusChange(
+  newStatus: number,
+  row: SystemUserApi.SystemUser,
+) {
   return await setUserStatus(row, newStatus === 1 ? 1 : 0);
 }
 
@@ -351,7 +360,10 @@ async function handleExport() {
       exportState.value.loaded = users.length;
       exportState.value.percent =
         exportState.value.total > 0
-          ? Math.min(100, Math.round((users.length / exportState.value.total) * 100))
+          ? Math.min(
+              100,
+              Math.round((users.length / exportState.value.total) * 100),
+            )
           : 0;
       await nextTick();
 
@@ -375,9 +387,17 @@ async function handleExport() {
       { header: $t('system.user.genderName'), key: 'genderName', width: 15 },
       { header: $t('system.user.state'), key: 'state', width: 15 },
       { header: $t('system.user.remark'), key: 'remark', width: 40 },
-      { header: $t('system.user.createUser'), key: 'createUserName', width: 24 },
+      {
+        header: $t('system.user.createUser'),
+        key: 'createUserName',
+        width: 24,
+      },
       { header: $t('system.user.createTime'), key: 'createTime', width: 30 },
-      { header: $t('system.user.updateUser'), key: 'updateUserName', width: 24 },
+      {
+        header: $t('system.user.updateUser'),
+        key: 'updateUserName',
+        width: 24,
+      },
       { header: $t('system.user.updateTime'), key: 'updateDate', width: 30 },
     ];
 
@@ -470,7 +490,10 @@ async function handleExport() {
     <div class="flex size-full min-w-0">
       <Card class="dept-card w-1/6 shrink-0">
         <div class="shrink-0">
-          <InputSearch v-model="inputSearchValue" :placeholder="$t('system.user.placeholder')" />
+          <InputSearch
+            v-model="inputSearchValue"
+            :placeholder="$t('system.user.placeholder')"
+          />
         </div>
         <div class="min-h-0 flex-1 overflow-auto">
           <Tree
@@ -506,7 +529,11 @@ async function handleExport() {
       <div class="ml-4 min-w-0 flex-1">
         <Grid :table-title="$t('system.user.list')">
           <template #toolbar-tools>
-            <Button v-if="hasAccessByCodes(['SystemUser:create'])" @click="onCreate" class="mr-2">
+            <Button
+              v-if="hasAccessByCodes(['SystemUser:create'])"
+              @click="onCreate"
+              class="mr-2"
+            >
               <Plus class="size-5" />
               {{ $t('ui.actionTitle.create', [$t('system.user.name')]) }}
             </Button>
@@ -514,28 +541,26 @@ async function handleExport() {
               <Download class="size-4 mr-1" />
               {{ $t('common.export') }}
             </Button>
-            <SortDropdown :gridApi="gridApi" />
-            <ResetColumnWidthButton
-              :columns-factory="columnsFactory"
-              :grid-api="gridApi"
-            />
+            <SortDropdown :grid-api="gridApi" />
           </template>
           <template #action="{ row }">
-            <VbenTableAction :actions="[
-              {
-                icon: 'lucide:eye',
-                auth: ['SystemUser'],
-                onClick: () => onDetail(row),
-                tooltip: $t('common.detail'),
-              },
-              {
-                icon: 'lucide:square-pen',
-                auth: ['SystemUser:edit'],
-                onClick: () => onEdit(row),
-                tooltip: $t('common.edit'),
-                warning: true,
-              },
-            ]" :dropdown-actions="[
+            <VbenTableAction
+              :actions="[
+                {
+                  icon: 'lucide:eye',
+                  auth: ['SystemUser'],
+                  onClick: () => onDetail(row),
+                  tooltip: $t('common.detail'),
+                },
+                {
+                  icon: 'lucide:square-pen',
+                  auth: ['SystemUser:edit'],
+                  onClick: () => onEdit(row),
+                  tooltip: $t('common.edit'),
+                  warning: true,
+                },
+              ]"
+              :dropdown-actions="[
                 {
                   text: $t('system.user.assignRole'),
                   icon: 'lucide:user-check',
@@ -558,7 +583,9 @@ async function handleExport() {
                     confirm: () => onDelete(row),
                   },
                 },
-              ]" align="center" />
+              ]"
+              align="center"
+            />
           </template>
         </Grid>
       </div>
@@ -570,8 +597,8 @@ async function handleExport() {
 /* Keep the department card at full height with a scrollable tree area. */
 .dept-card :deep([data-slot='card-content']) {
   display: flex;
-  min-height: 0;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 </style>

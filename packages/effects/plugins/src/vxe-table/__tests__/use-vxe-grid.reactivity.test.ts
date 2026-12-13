@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import VbenVxeGrid from '../use-vxe-grid.vue';
 
 const mockRefs = vi.hoisted(() => ({
+  gridEvents: undefined as any,
   gridOptions: undefined as any,
   isMobile: undefined as any,
   showSearchForm: undefined as any,
@@ -20,6 +21,8 @@ const extendProxyOptionsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@vben/hooks', async () => {
   const { ref } = await import('vue');
+  const gridEvents = ref(undefined);
+  mockRefs.gridEvents = gridEvents;
   const gridOptions = ref({
     columns: [
       {
@@ -38,7 +41,7 @@ vi.mock('@vben/hooks', async () => {
       class: ref(undefined),
       formOptions: ref(undefined),
       gridClass: ref(undefined),
-      gridEvents: ref(undefined),
+      gridEvents,
       gridOptions,
       separator: ref(undefined),
       showSearchForm,
@@ -78,7 +81,14 @@ vi.mock('@vben-core/shadcn-ui', async () => {
 
 vi.mock('vxe-pc-ui', async () => {
   const { defineComponent, h } = await import('vue');
-  return { VxeButton: defineComponent(() => () => h('button')) };
+  return {
+    VxeButton: defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        return () => h('button', attrs);
+      },
+    }),
+  };
 });
 
 vi.mock('vxe-table', async () => {
@@ -97,6 +107,7 @@ vi.mock('vxe-table', async () => {
           return h('div', [
             slots['toolbar-actions']?.({}),
             slots['toolbar-tools']?.({}),
+            slots['toolbar-tool-suffix']?.({}),
           ]);
         };
       },
@@ -155,6 +166,7 @@ async function flushGridInit() {
 
 describe('vben vxe grid reactivity', () => {
   beforeEach(() => {
+    mockRefs.gridEvents.value = undefined;
     mockRefs.gridOptions.value = {
       columns: [
         {
@@ -422,6 +434,42 @@ describe('vben vxe grid reactivity', () => {
       await nextTick();
 
       expect(extendProxyOptionsMock).toHaveBeenCalledTimes(3);
+    } finally {
+      app.unmount();
+      host.remove();
+    }
+  });
+
+  it('renders resetColumnWidth button in tool-suffix slot even without toolbar-tools', async () => {
+    const toolbarToolClick = vi.fn();
+    mockRefs.gridEvents.value = { toolbarToolClick };
+    const api = createGridApi();
+    const Consumer = defineComponent(
+      () => () =>
+        h(VbenVxeGrid, { api } as any, {
+          'table-title': () => h('span', 'Title'),
+        }),
+    );
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app: App = createApp(Consumer);
+
+    try {
+      app.mount(host);
+      await flushGridInit();
+
+      expect((observedToolbarConfigs.at(-1) as any)?.slots?.toolSuffix).toBe(
+        'toolbar-tool-suffix',
+      );
+      const resetBtn = host.querySelector(
+        'button[title="ui.actionTitle.resetColumnWidth"]',
+      ) as HTMLButtonElement | null;
+      expect(resetBtn).not.toBeNull();
+      resetBtn?.click();
+      expect(toolbarToolClick).toHaveBeenCalledWith({
+        code: 'resetColumnWidth',
+        tool: null,
+      });
     } finally {
       app.unmount();
       host.remove();

@@ -15,7 +15,6 @@ import { Button } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteDept, getDeptList, moveDeptBatch } from '#/api/system/dept';
-import { ResetColumnWidthButton } from '#/components/ui/app';
 import { $t } from '#/locales';
 
 import { useColumns } from './data';
@@ -123,7 +122,7 @@ async function onDeptRowDragEnd({
   if (!dragRow?.id || !newRow?.id) {
     return;
   }
-  const newPid = dragToChild ? newRow.id : (newRow.pid || dragRow.pid || '0');
+  const newPid = dragToChild ? newRow.id : newRow.pid || dragRow.pid || '0';
   const roots = (gridApi.grid?.getTableData()?.fullData ?? []) as DeptRow[];
   // vxe updates the visible order on the next tick, so compute the insertion
   // position relative to the drop target in the current sibling list.
@@ -135,7 +134,7 @@ async function onDeptRowDragEnd({
     targetIndex = offsetIndex ? siblings.length : 0;
   } else {
     const newIndex = siblings.findIndex((row) => row.id === newRow.id);
-    if (newIndex < 0) {
+    if (newIndex === -1) {
       return;
     }
     targetIndex = newIndex + offsetIndex;
@@ -221,10 +220,6 @@ function refreshGrid() {
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.dept.name')]) }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
       <template #name="{ row }">
         <div class="flex w-full min-w-0 items-center gap-2">
@@ -243,11 +238,11 @@ function refreshGrid() {
 <style lang="scss" scoped>
 :deep(.vxe-tree-cell),
 :deep(.vxe-cell--tree-node) {
-  align-items: center;
   display: flex;
   flex-wrap: nowrap;
-  min-width: 0;
+  align-items: center;
   width: 100%;
+  min-width: 0;
 }
 
 :deep(.vxe-cell--drag-handle) {

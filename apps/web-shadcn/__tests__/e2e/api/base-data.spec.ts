@@ -1,11 +1,8 @@
+import type { BaseRecord } from './base-data-client';
+
 import { expect, test } from '@playwright/test';
 
-import {
-  BaseDataClient,
-  TestDataCleanup,
-  rowKey,
-  type BaseRecord,
-} from './base-data-client';
+import { BaseDataClient, rowKey, TestDataCleanup } from './base-data-client';
 
 test.describe('Base data API via frontend calls', () => {
   test.describe.configure({ mode: 'serial' });
@@ -118,9 +115,10 @@ test.describe('Base data API via frontend calls', () => {
       });
       expect(updated[item.nameField], `${item.module} edit`).toBe(updatedName);
 
-      expect(await client.remove(item.module, key), `${item.module} delete`).toBe(
-        true,
-      );
+      expect(
+        await client.remove(item.module, key),
+        `${item.module} delete`,
+      ).toBe(true);
       const after = await client.list(item.module, { code, pageSize: 10 });
       expect(after.total, `${item.module} row removed`).toBe(0);
     }
@@ -136,9 +134,26 @@ test.describe('Base data API via frontend calls', () => {
     const userCode = 'U012';
 
     const prerequisites: Array<[string, string, BaseRecord]> = [
-      ['color', colorCode, await client.create('color', { colorCode, colorName: `Color ${s}` })],
-      ['line', lineCode, await client.create('line', { lineCode, lineName: `Line ${s}` })],
-      ['site', siteCode, await client.create('site', { siteCode, siteName: `Site ${s}`, materialName: 'TEST', fflag: 'Y' })],
+      [
+        'color',
+        colorCode,
+        await client.create('color', { colorCode, colorName: `Color ${s}` }),
+      ],
+      [
+        'line',
+        lineCode,
+        await client.create('line', { lineCode, lineName: `Line ${s}` }),
+      ],
+      [
+        'site',
+        siteCode,
+        await client.create('site', {
+          siteCode,
+          siteName: `Site ${s}`,
+          materialName: 'TEST',
+          fflag: 'Y',
+        }),
+      ],
       [
         'warehouse',
         warehouseCode,
@@ -260,9 +275,10 @@ test.describe('Base data API via frontend calls', () => {
         item.verifyValue,
       );
 
-      expect(await client.remove(item.module, key), `${item.module} delete`).toBe(
-        true,
-      );
+      expect(
+        await client.remove(item.module, key),
+        `${item.module} delete`,
+      ).toBe(true);
       const after = await client.list(item.module, {
         ...item.search,
         pageSize: 10,
@@ -590,7 +606,9 @@ test.describe('Base data API via frontend calls', () => {
       materialName: secondMaterial,
       pageSize: 10,
     });
-    expect(lineSiteAfter.total, 'line site material follows updated site').toBe(1);
+    expect(lineSiteAfter.total, 'line site material follows updated site').toBe(
+      1,
+    );
     expect(lineSiteAfter.items[0].siteName).toBe(siteName);
   });
 });

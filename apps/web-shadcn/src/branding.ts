@@ -33,6 +33,18 @@ export async function applyBrandingSettings() {
     if (logo) {
       updatePreferences({ logo: { source: logo } });
     }
+    const favicon = settings['app.favicon']?.trim() ?? '/favicon.ico';
+    if (favicon) {
+      const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (link) {
+        link.href = favicon;
+      } else {
+        const newLink = document.createElement('link');
+        newLink.rel = 'icon';
+        newLink.href = favicon;
+        document.head.append(newLink);
+      }
+    }
     const copyright = (key: string, fallback: string) =>
       settings[`app.copyright.${key}`]?.trim() ?? fallback;
     updatePreferences({

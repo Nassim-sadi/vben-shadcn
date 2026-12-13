@@ -1,5 +1,6 @@
-import type { AuthApi } from '#/api';
 import type { Recordable, UserInfo } from '@vben/types';
+
+import type { AuthApi } from '#/api';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';

@@ -31,13 +31,13 @@ function setupCommonGuard(router: Router) {
   });
 }
 
-function tokenRequiresPasswordChange(token: string | null) {
+function tokenRequiresPasswordChange(token: null | string) {
   if (!token) {
     return false;
   }
   try {
     const raw = token.split('.')[1] ?? '';
-    const normalized = raw.replace(/-/g, '+').replace(/_/g, '/');
+    const normalized = raw.replaceAll('-', '+').replaceAll('_', '/');
     const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
     const decoded = JSON.parse(atob(padded));
     return decoded?.pwd_change_required === 'true';
@@ -87,7 +87,8 @@ function setupAccessGuard(router: Router) {
       return {
         path: '/auth/change-password',
         query: {
-          username: sessionStorage.getItem('pendingPasswordChangeUsername') ?? '',
+          username:
+            sessionStorage.getItem('pendingPasswordChangeUsername') ?? '',
         },
         replace: true,
       };

@@ -1,8 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type {
-  OnActionClickFn,
-  VxeTableGridColumns,
-} from '#/adapter/vxe-table';
+import type { OnActionClickFn, VxeTableGridColumns } from '#/adapter/vxe-table';
 import type { BaseDataApi } from '#/api';
 
 import { useAccess } from '@vben/access';
@@ -257,10 +254,7 @@ function simpleConfig(
     nameKey,
     nameField,
     keyFields: [codeField],
-    search: () => [
-      searchText('code', 'code'),
-      searchText('name', 'name'),
-    ],
+    search: () => [searchText('code', 'code'), searchText('name', 'name')],
     form: () => [
       formText(codeField, 'code', true, 100),
       formText(nameField, 'name', true, 200),
@@ -579,11 +573,7 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
     nameField: 'materialName',
     keyFields: ['id'],
     search: () => [
-      formSelect(
-        'model',
-        'model',
-        baseOptions('model', 'model', 'modelDesc'),
-      ),
+      formSelect('model', 'model', baseOptions('model', 'model', 'modelDesc')),
       searchText('materialCode', 'materialCode'),
       searchText('materialName', 'materialName'),
       searchText('dataStyle', 'dataStyle'),
@@ -660,7 +650,11 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         'lineCode',
         baseOptions('line', 'lineCode', 'lineName'),
       ),
-      formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
+      formSelect(
+        'siteCode',
+        'siteCode',
+        baseOptions('site', 'siteCode', 'siteName'),
+      ),
       searchText('siteName', 'siteName'),
       searchText('materialName', 'materialName'),
     ],
@@ -713,7 +707,11 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
         'lineCode',
         baseOptions('line', 'lineCode', 'lineName'),
       ),
-      formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
+      formSelect(
+        'siteCode',
+        'siteCode',
+        baseOptions('site', 'siteCode', 'siteName'),
+      ),
       formSelect('scanUserCode', 'scanUserCode', userOptions()),
       searchText('userName', 'userName'),
       searchText('siteName', 'siteName'),
@@ -760,12 +758,12 @@ export const baseModuleConfigs: Record<string, BaseModuleConfig> = {
     nameField: 'siteCode',
     keyFields: ['model', 'siteCode'],
     search: () => [
+      formSelect('model', 'model', baseOptions('model', 'model', 'modelDesc')),
       formSelect(
-        'model',
-        'model',
-        baseOptions('model', 'model', 'modelDesc'),
+        'siteCode',
+        'siteCode',
+        baseOptions('site', 'siteCode', 'siteName'),
       ),
-      formSelect('siteCode', 'siteCode', baseOptions('site', 'siteCode', 'siteName')),
       searchText('siteName', 'siteName'),
       searchText('materialName', 'materialName'),
     ],

@@ -1,6 +1,8 @@
+import type { PagedResult } from './base-data-client';
+
 import { expect, test } from '@playwright/test';
 
-import { BaseDataClient, type PagedResult } from './base-data-client';
+import { BaseDataClient } from './base-data-client';
 
 type TranslationRow = {
   displayOrder: number;
@@ -51,7 +53,11 @@ test.describe('Translation API via frontend calls', () => {
       return;
     }
     try {
-      await client.ok('PUT', `/system/translation/${original.id}`, toInput(original));
+      await client.ok(
+        'PUT',
+        `/system/translation/${original.id}`,
+        toInput(original),
+      );
     } catch {
       // Ignore cleanup failures; the test failure already has the context.
     }
@@ -71,7 +77,10 @@ test.describe('Translation API via frontend calls', () => {
     }
 
     const version0 = await client.ok<Version>('GET', '/i18n/version');
-    const invalid = await client.raw<Bundle>('GET', '/i18n/messages?lang=xx-XX');
+    const invalid = await client.raw<Bundle>(
+      'GET',
+      '/i18n/messages?lang=xx-XX',
+    );
     expect(invalid.body?.code, 'invalid language is rejected').not.toBe(0);
 
     const edited = `Edited ${Math.random().toString(36).slice(2, 8)}`;
@@ -85,10 +94,7 @@ test.describe('Translation API via frontend calls', () => {
       version0.version,
     );
 
-    const bundle1 = await client.ok<Bundle>(
-      'GET',
-      '/i18n/messages?lang=en-US',
-    );
+    const bundle1 = await client.ok<Bundle>('GET', '/i18n/messages?lang=en-US');
     expect(bundle1.messages[KEY], 'bundle contains the edited value').toBe(
       edited,
     );
@@ -103,10 +109,10 @@ test.describe('Translation API via frontend calls', () => {
       version1.version,
     );
 
-    const bundle2 = await client.ok<Bundle>(
-      'GET',
-      '/i18n/messages?lang=en-US',
-    );
-    expect(bundle2.messages[KEY], 'reset hides the DB override').toBeUndefined();
+    const bundle2 = await client.ok<Bundle>('GET', '/i18n/messages?lang=en-US');
+    expect(
+      bundle2.messages[KEY],
+      'reset hides the DB override',
+    ).toBeUndefined();
   });
 });

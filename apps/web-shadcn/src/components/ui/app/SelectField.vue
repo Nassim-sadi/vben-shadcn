@@ -91,13 +91,15 @@ const triggerClass = computed(
       @update:model-value="onSelect"
     >
       <SelectTrigger
-        :class="[
-          'w-full data-[size=default]:h-10',
+        class="w-full data-[size=default]:h-10" :class="[
           triggerClass,
           allowClear && modelValue != null ? 'pr-8' : '',
         ]"
       >
-        <SelectValue class="flex-auto truncate text-left" :placeholder="placeholder" />
+        <SelectValue
+          class="flex-auto truncate text-left"
+          :placeholder="placeholder"
+        />
       </SelectTrigger>
       <SelectContent>
         <SelectItem

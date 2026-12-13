@@ -56,7 +56,7 @@ function isValidTranslationValue(value: string) {
     return false;
   }
   // Allow vue-i18n placeholders such as {name} and {0}, but nothing else.
-  return !/\{[^{}]*\}/.test(value.replace(/\{\w+\}/g, ''));
+  return !/\{[^{}]*\}/.test(value.replaceAll(/\{\w+\}/g, ''));
 }
 
 export function useTranslationFormSchema(): VbenFormSchema[] {
@@ -195,16 +195,21 @@ export function useTranslationMatrixColumns(
         options: [
           {
             code: 'save',
-            disabled: (row: SystemTranslationApi.MatrixItem) => !isRowDirty(row),
+            disabled: (row: SystemTranslationApi.MatrixItem) =>
+              !isRowDirty(row),
             icon: 'lucide:save',
             show: canEdit,
             text: label('save'),
           },
           {
-            code: 'reset',
-            icon: 'lucide:rotate-ccw',
+            code: 'deleteKey',
+            danger: true,
+            disabled: (row: SystemTranslationApi.MatrixItem) => !!row.isSystem,
+            icon: 'lucide:trash-2',
             show: canEdit,
-            text: label('resetRow'),
+            text: label('deleteKey'),
+            title: (row: SystemTranslationApi.MatrixItem) =>
+              row.isSystem ? label('systemKeyProtected') : undefined,
           },
         ],
       },
@@ -212,7 +217,7 @@ export function useTranslationMatrixColumns(
       fixed: 'right',
       showOverflow: false,
       title: label('operation'),
-      width: 150,
+      width: 190,
     },
   ];
 }
@@ -249,14 +254,7 @@ export function useTranslationColumns(
           onClick: onActionClick,
         },
         name: 'CellOperation',
-        options: [
-          { code: 'edit', iconColor: 'orange', show: canEdit },
-          {
-            code: 'reset',
-            show: (row: SystemTranslationApi.Translation) =>
-              canEdit() && row.fflag === 'Y',
-          },
-        ],
+        options: [{ code: 'edit', iconColor: 'orange', show: canEdit }],
       },
       field: 'operation',
       fixed: 'right',

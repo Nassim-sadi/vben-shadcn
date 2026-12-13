@@ -80,10 +80,10 @@ export function useExpandable(props: FormRenderProps) {
     if (!wrapper) {
       return [];
     }
-    return Array.from(wrapper.children).filter(
+    return [...wrapper.children].filter(
       (child): child is HTMLElement =>
         child instanceof HTMLElement &&
-        child.hasAttribute('data-expand-key') &&
+        Object.hasOwn(child.dataset, 'expandKey') &&
         child.dataset.expandKey !== ACTION_KEY,
     );
   }
@@ -124,13 +124,14 @@ export function useExpandable(props: FormRenderProps) {
     }
 
     lastMeasuredWidth = wrapper.getBoundingClientRect().width;
-    const isColumn = window.getComputedStyle(wrapper).flexDirection === 'column';
+    const isColumn =
+      window.getComputedStyle(wrapper).flexDirection === 'column';
     const rows = Math.max(1, props.collapsedRows ?? 1);
-    const rowPositions = Array.from(
-      new Set(
+    const rowPositions = [
+      ...new Set(
         fieldItems.map((item) => Math.round(getRowPosition(item, isColumn))),
       ),
-    ).sort((a, b) => a - b);
+    ].sort((a, b) => a - b);
     const keptRows = rowPositions.slice(0, rows);
 
     visibleExpandKeys.value = new Set(

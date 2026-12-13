@@ -99,8 +99,7 @@ export function useColumns(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.dept.createUser'),
       width: 140,
     },
@@ -111,8 +110,7 @@ export function useColumns(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.dept.updateUser'),
       width: 140,
     },
@@ -140,7 +138,11 @@ export function useColumns(
             text: $t('system.menu.operationAppend'),
             show: () => hasAccessByCodes(['SystemDept:create']),
           },
-          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['SystemDept:edit']) },
+          {
+            code: 'edit',
+            iconColor: 'orange',
+            show: () => hasAccessByCodes(['SystemDept:edit']),
+          },
           {
             code: 'delete',
             iconColor: 'red', // 默认的删除按钮

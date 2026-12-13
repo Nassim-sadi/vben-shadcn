@@ -43,16 +43,18 @@ const options = computed<SortOption[]>(() => {
   const result: SortOption[] = [];
   for (const column of columns) {
     if (!column.field || props.exclude.includes(column.field)) continue;
-    result.push({
-      field: column.field,
-      order: 'asc',
-      title: column.title ?? column.field,
-    });
-    result.push({
-      field: column.field,
-      order: 'desc',
-      title: column.title ?? column.field,
-    });
+    result.push(
+      {
+        field: column.field,
+        order: 'asc',
+        title: column.title ?? column.field,
+      },
+      {
+        field: column.field,
+        order: 'desc',
+        title: column.title ?? column.field,
+      },
+    );
   }
   return result;
 });
@@ -100,7 +102,10 @@ function clearSort() {
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="max-h-80 w-56 overflow-y-auto">
-      <template v-for="option in options" :key="`${option.field}:${option.order}`">
+      <template
+        v-for="option in options"
+        :key="`${option.field}:${option.order}`"
+      >
         <DropdownMenuItem
           :class="{
             'bg-accent text-accent-foreground':
@@ -112,7 +117,9 @@ function clearSort() {
           <span class="flex-1 truncate">{{ option.title }}</span>
           <IconifyIcon
             class="size-4 shrink-0"
-            :icon="option.order === 'asc' ? 'lucide:arrow-up' : 'lucide:arrow-down'"
+            :icon="
+              option.order === 'asc' ? 'lucide:arrow-up' : 'lucide:arrow-down'
+            "
           />
         </DropdownMenuItem>
       </template>

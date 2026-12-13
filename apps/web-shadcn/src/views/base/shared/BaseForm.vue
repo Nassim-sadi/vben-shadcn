@@ -73,7 +73,7 @@ const [Modal, modalApi] = useVbenModal<ModalData | null>({
       if (payload.row && config.keyFields.includes(item.fieldName)) {
         return {
           ...item,
-          componentProps: { ...(item.componentProps ?? {}), disabled: true },
+          componentProps: { ...item.componentProps, disabled: true },
         };
       }
       return item;

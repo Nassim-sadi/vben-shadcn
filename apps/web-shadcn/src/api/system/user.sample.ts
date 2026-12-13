@@ -62,7 +62,7 @@ function buildInitialUsers(): SystemUser[] {
       genderName: sampleGenderName(index % 3),
       status: index % 4 === 3 ? 0 : 1,
       deptId: deptIds[index % deptIds.length] as string,
-      deptName: getSampleDeptName(deptIds[index % deptIds.length] as string),
+      deptName: getSampleDeptName(deptIds[index % deptIds.length]),
       remark: index % 3 === 0 ? 'Key account manager.' : undefined,
       permissions: [],
       createTime: formatDateTime(created),
@@ -157,7 +157,9 @@ export function querySampleUsers(params: SampleUserQueryParams = {}) {
 export function querySampleUserExportPage(after?: string, limit?: number) {
   const size = Math.min(Math.max(limit ?? 500, 1), 1000);
   const cursor = after ?? '';
-  const sorted = [...userStore].sort((a, b) => a.userCode.localeCompare(b.userCode));
+  const sorted = [...userStore].sort((a, b) =>
+    a.userCode.localeCompare(b.userCode),
+  );
   const found = cursor
     ? sorted.findIndex((item) => item.userCode.localeCompare(cursor) > 0)
     : 0;
@@ -167,27 +169,25 @@ export function querySampleUserExportPage(after?: string, limit?: number) {
 
   return {
     hasMore,
-    items: items.map(
-      (item): SystemUserApi.SystemUserExport => ({
-        createTime: item.createTime,
-        createUserName: 'Sample',
-        deptCode: item.deptId ?? '',
-        deptName: item.deptName ?? getSampleDeptName(item.deptId),
-        gender: item.gender ?? 0,
-        genderName: item.genderName ?? sampleGenderName(item.gender),
-        id: item.id,
-        mobile: item.mobile,
-        name: item.name,
-        photoPath: item.photoPath,
-        remark: item.remark,
-        roleCode: item.roleCode ?? '',
-        roleName: item.roleCode ?? '',
-        status: item.status,
-        updateDate: item.updateDate,
-        updateUserName: item.updateUserName,
-        userCode: item.userCode,
-      }),
-    ),
+    items: items.map((item): SystemUserApi.SystemUserExport => ({
+      createTime: item.createTime,
+      createUserName: 'Sample',
+      deptCode: item.deptId ?? '',
+      deptName: item.deptName ?? getSampleDeptName(item.deptId),
+      gender: item.gender ?? 0,
+      genderName: item.genderName ?? sampleGenderName(item.gender),
+      id: item.id,
+      mobile: item.mobile,
+      name: item.name,
+      photoPath: item.photoPath,
+      remark: item.remark,
+      roleCode: item.roleCode ?? '',
+      roleName: item.roleCode ?? '',
+      status: item.status,
+      updateDate: item.updateDate,
+      updateUserName: item.updateUserName,
+      userCode: item.userCode,
+    })),
     nextAfter: hasMore ? (items[items.length - 1]?.userCode ?? null) : null,
     total: cursor ? 0 : sorted.length,
   } satisfies SystemUserApi.UserExportPage;
@@ -223,7 +223,13 @@ export function updateSampleUser(
     data.gender === undefined
       ? current.genderName
       : sampleGenderName(data.gender);
-  const updated = { ...current, ...data, deptName, genderName, id } as SystemUser;
+  const updated = {
+    ...current,
+    ...data,
+    deptName,
+    genderName,
+    id,
+  } as SystemUser;
   userStore[index] = updated;
   return structuredClone(updated);
 }

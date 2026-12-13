@@ -282,7 +282,9 @@
     "typeCatalog": "目錄",
     "typeEmbedded": "內嵌",
     "typeLink": "外鏈",
-    "typeMenu": "選單"
+    "typeMenu": "選單",
+    "menuNameKey": "選單名稱Key",
+    "menuNameKeyHelp": "可選 i18n key（如 system.user.title）。填寫後選單標題優先依 key 翻譯。"
   },
   "role": {
     "title": "角色管理",
@@ -384,7 +386,16 @@
     "keyRequired": "翻譯鍵不能為空。",
     "valueSpecial": "文字不能包含 at 符號或豎線，花括號必須成對。",
     "resetHint": "選擇「恢復預設」可隱藏此覆寫並回退到 JSON。",
-    "savedRefresh": "已儲存。重新整理頁面後翻譯才會生效。"
+    "savedRefresh": "已儲存。重新整理頁面後翻譯才會生效。",
+    "addKey": "新增 Key",
+    "deleteKey": "刪除 Key",
+    "keyPlaceholder": "例如 page.custom.myTitle",
+    "modulePlaceholder": "例如 page",
+    "deleteKeyConfirm": "確認刪除自訂 Key {0}？該 Key 的現有翻譯將被停用。",
+    "systemKeyProtected": "系統/內建 Key 不能刪除。",
+    "keyCreated": "Key 已建立。",
+    "keyDeleted": "Key 已刪除。",
+    "keyExists": "此翻譯 Key 已存在。"
   },
   "setting": {
     "title": "系統設定",
@@ -398,6 +409,7 @@
     "operation": "操作",
     "appTitle": "應用標題",
     "appLogo": "標識圖片",
+    "appFavicon": "網站圖標",
     "appLoginImage": "登入頁圖片",
     "appLoginTitle": "登入頁標題",
     "appLoginDescription": "登入頁說明",
@@ -413,7 +425,16 @@
     "imagePreview": "品牌圖片預覽",
     "groupBranding": "品牌",
     "groupLogin": "登入頁",
-    "groupCopyright": "版權資訊"
+    "groupCopyright": "版權資訊",
+    "brandingDesc": "用於頁頭和瀏覽器標籤的名稱和圖標。",
+    "appTitleDesc": "顯示在瀏覽器標籤和頁頭中。",
+    "appFaviconDesc": "瀏覽器標籤頁顯示的小圖標。",
+    "loginDesc": "登入頁背景圖片及其下方顯示的文字。",
+    "appLoginTitleDesc": "可選。顯示在登入頁圖片下方。",
+    "appLoginDescriptionDesc": "可選。顯示在標題下方。",
+    "copyrightDesc": "登入頁底部的版權行。",
+    "copyrightEnableDesc": "關閉以隱藏整個版權行。",
+    "copyrightIcpLinkDesc": "備案號指向的連結。可選。"
   },
   "log": {
     "title": "日誌",

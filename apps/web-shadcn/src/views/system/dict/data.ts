@@ -66,7 +66,10 @@ export function useTypeFormSchema(
       rules: z
         .string()
         .min(2, $t('ui.formRules.minLength', [$t('system.dict.styleName'), 2]))
-        .max(50, $t('ui.formRules.maxLength', [$t('system.dict.styleName'), 50])),
+        .max(
+          50,
+          $t('ui.formRules.maxLength', [$t('system.dict.styleName'), 50]),
+        ),
     },
     {
       component: 'Input',
@@ -77,9 +80,13 @@ export function useTypeFormSchema(
         .string()
         .regex(/^[a-z][a-z0-9_]*$/, $t('system.dict.codeFormat'))
         .min(2, $t('ui.formRules.minLength', [$t('system.dict.styleCode'), 2]))
-        .max(50, $t('ui.formRules.maxLength', [$t('system.dict.styleCode'), 50]))
+        .max(
+          50,
+          $t('ui.formRules.maxLength', [$t('system.dict.styleCode'), 50]),
+        )
         .refine(
-          async (value: string) => !(await isDictCodeExists(value, getStyleCode())),
+          async (value: string) =>
+            !(await isDictCodeExists(value, getStyleCode())),
           {
             error: (issue) =>
               $t('ui.formRules.alreadyExists', [
@@ -152,7 +159,10 @@ export function useDataFormSchema(
       rules: z
         .string()
         .min(1, $t('ui.formRules.required', [$t('system.dict.subStyleName')]))
-        .max(50, $t('ui.formRules.maxLength', [$t('system.dict.subStyleName'), 50])),
+        .max(
+          50,
+          $t('ui.formRules.maxLength', [$t('system.dict.subStyleName'), 50]),
+        ),
     },
     {
       component: 'Select',
@@ -225,8 +235,7 @@ export function useTypeColumns(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.dict.createUser'),
       width: 140,
     },
@@ -237,8 +246,7 @@ export function useTypeColumns(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.dict.updateUser'),
       width: 140,
     },
@@ -315,8 +323,7 @@ export function useDataColumns(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.dict.createUser'),
       width: 140,
     },
@@ -327,8 +334,7 @@ export function useDataColumns(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.dict.updateUser'),
       width: 140,
     },

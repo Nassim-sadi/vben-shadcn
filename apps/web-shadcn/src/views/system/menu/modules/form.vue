@@ -131,6 +131,32 @@ const schema: VbenFormSchema<MenuFormValues>[] = [
     rules: 'required',
   },
   {
+    component: 'Input',
+    dependencies: {
+      show: (values) => {
+        return ['catalog', 'embedded', 'link', 'menu'].includes(values.type);
+      },
+      triggerFields: ['type'],
+    },
+    fieldName: 'menuNameKey',
+    help: $t('system.menu.menuNameKeyHelp'),
+    label: $t('system.menu.menuNameKey'),
+    rules: z
+      .string()
+      .max(
+        200,
+        $t('ui.formRules.maxLength', [$t('system.menu.menuNameKey'), 200]),
+      )
+      .regex(
+        /^[\w.-]*$/,
+        $t('ui.formRules.startWith', [
+          $t('system.menu.menuNameKey'),
+          'a-zA-Z0-9_.-',
+        ]),
+      )
+      .optional(),
+  },
+  {
     component: 'InputNumber',
     componentProps: {
       class: 'w-full',

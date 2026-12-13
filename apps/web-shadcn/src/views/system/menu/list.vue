@@ -22,7 +22,6 @@ import {
   moveMenu,
   SystemMenuApi,
 } from '#/api/system/menu';
-import { ResetColumnWidthButton } from '#/components/ui/app';
 import { refreshAccessibleRoutes } from '#/router/refresh';
 
 import { useColumns } from './data';
@@ -83,7 +82,7 @@ async function onMenuRowDragEnd({
   if (!dragRow?.id || !newRow?.id) {
     return;
   }
-  const newPid = dragToChild ? newRow.id : (newRow.pid || dragRow.pid || '0');
+  const newPid = dragToChild ? newRow.id : newRow.pid || dragRow.pid || '0';
   const roots = (gridApi.grid?.getTableData()?.fullData ?? []) as MenuRow[];
   const siblings = collectRows(roots).filter(
     (row) => (row.pid || '0') === newPid && row.id !== dragRow.id,
@@ -93,7 +92,7 @@ async function onMenuRowDragEnd({
     targetIndex = offsetIndex ? siblings.length : 0;
   } else {
     const newIndex = siblings.findIndex((row) => row.id === newRow.id);
-    if (newIndex < 0) {
+    if (newIndex === -1) {
       return;
     }
     targetIndex = newIndex + offsetIndex;
@@ -229,7 +228,10 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
     <FormModal @success="onMenuChanged" />
     <Grid>
       <template #toolbar-tools>
-        <Button v-if="hasAccessByCodes(['SystemMenu:create'])" @click="onCreate">
+        <Button
+          v-if="hasAccessByCodes(['SystemMenu:create'])"
+          @click="onCreate"
+        >
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t('system.menu.name')]) }}
         </Button>
@@ -240,10 +242,6 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
           />
           <span class="text-sm">{{ $t('system.menu.showButtons') }}</span>
         </div>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
       <template #title="{ row }">
         <div class="flex min-w-0 flex-1 items-center gap-1">
@@ -277,11 +275,11 @@ function onDelete(row: SystemMenuApi.SystemMenu) {
 <style lang="scss" scoped>
 :deep(.vxe-tree-cell),
 :deep(.vxe-cell--tree-node) {
-  align-items: center;
   display: flex;
   flex-wrap: nowrap;
-  min-width: 0;
+  align-items: center;
   width: 100%;
+  min-width: 0;
 }
 
 :deep(.vxe-cell--drag-handle) {

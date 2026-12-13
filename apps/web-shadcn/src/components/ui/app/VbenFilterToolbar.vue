@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import type { VbenFormSchema } from '#/adapter/form';
-import type { Recordable } from '@vben/types';
 import type { PropType } from 'vue';
 
-import { useVbenForm } from '#/adapter/form';
+import type { Recordable } from '@vben/types';
+
+import type { VbenFormSchema } from '#/adapter/form';
 
 import { Button } from '@vben-core/shadcn-ui';
+
+import { useVbenForm } from '#/adapter/form';
 
 const props = defineProps({
   /** Filter form field schema */
@@ -53,6 +55,7 @@ async function handleReset() {
       {{ $t('common.search') }}
     </Button>
   </div>
+</div>
 </template>
 
 <style>

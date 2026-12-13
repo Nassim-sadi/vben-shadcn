@@ -1,4 +1,7 @@
-import { appCopyrightPreferences, defineOverridesPreferences } from '@vben/preferences';
+import {
+  appCopyrightPreferences,
+  defineOverridesPreferences,
+} from '@vben/preferences';
 
 /**
  * @description Project configuration
@@ -18,6 +21,7 @@ export const overridesPreferences = defineOverridesPreferences({
   },
   theme: {
     mode: 'light',
+    builtinType: 'forest',
     semiDarkHeader: true,
     semiDarkSidebar: true,
     semiDarkSidebarSub: false,

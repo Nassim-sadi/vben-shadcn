@@ -59,7 +59,8 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         name: 'ChangePassword',
         path: 'change-password',
-        component: () => import('#/views/_core/authentication/change-password.vue'),
+        component: () =>
+          import('#/views/_core/authentication/change-password.vue'),
         meta: {
           title: $t('page.auth.changePasswordTitle'),
         },

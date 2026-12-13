@@ -59,7 +59,9 @@ export function useLanguageFormSchema(
       componentProps: { placeholder: 'English' },
       fieldName: 'langName',
       label: label('langName'),
-      rules: z.string().min(1, $t('ui.formRules.required', [label('langName')])),
+      rules: z
+        .string()
+        .min(1, $t('ui.formRules.required', [label('langName')])),
     },
     {
       component: 'Input',
@@ -134,7 +136,7 @@ export function useLanguageColumns(
   onStatusChange?: (
     newStatus: 'N' | 'Y',
     row: SystemLanguageApi.Language,
-  ) => PromiseLike<boolean | undefined> | boolean | undefined,
+  ) => boolean | PromiseLike<boolean | undefined> | undefined,
 ): VxeTableGridColumns<SystemLanguageApi.Language> {
   const { hasAccessByCodes } = useAccess();
   const canEdit = () => hasAccessByCodes(['SystemLanguage:edit']);
@@ -221,7 +223,8 @@ export function useLanguageColumns(
           {
             code: 'delete',
             iconColor: 'red',
-            show: (row: SystemLanguageApi.Language) => canDelete() && !row.isDefault,
+            show: (row: SystemLanguageApi.Language) =>
+              canDelete() && !row.isDefault,
           },
         ],
       },

@@ -74,7 +74,10 @@ const [Modal, modalApi] = useVbenModal<DeptModalData>({
       const data = await formApi.getValues();
       try {
         await (formData.value?.id
-          ? updateDept(formData.value.id, { ...data, deptLogo: deptLogo.value ?? null })
+          ? updateDept(formData.value.id, {
+              ...data,
+              deptLogo: deptLogo.value ?? null,
+            })
           : createDept({ ...data, deptLogo: deptLogo.value ?? null }));
         modalApi.close();
         emit('success');
@@ -88,7 +91,8 @@ const [Modal, modalApi] = useVbenModal<DeptModalData>({
       const data = modalApi.getData();
       if (data) {
         formData.value = 'id' in data ? data : undefined;
-        deptLogo.value = ('id' in data ? data.deptLogo : undefined) || undefined;
+        deptLogo.value =
+          ('id' in data ? data.deptLogo : undefined) || undefined;
         const formValues = {
           ...data,
           ...(data.pid === '0' ? { pid: undefined } : {}),
@@ -110,15 +114,33 @@ defineExpose({ modalApi });
   <Modal :title="getTitle">
     <Form class="mx-4" />
     <div class="mx-4 mb-4">
-      <div class="mb-2 text-sm font-medium">{{ $t('system.dept.deptLogo') }}</div>
+      <div class="mb-2 text-sm font-medium">
+        {{ $t('system.dept.deptLogo') }}
+      </div>
       <div class="flex items-center gap-3">
-        <div class="bg-muted flex size-12 items-center justify-center overflow-hidden rounded-md border">
-          <img v-if="deptLogo" :alt="$t('system.dept.deptLogo')" class="size-full object-cover" :src="deptLogo" />
-          <span v-else class="text-muted-foreground text-xs">{{ $t('common.noData') }}</span>
+        <div
+          class="bg-muted flex size-12 items-center justify-center overflow-hidden rounded-md border"
+        >
+          <img
+            v-if="deptLogo"
+            :alt="$t('system.dept.deptLogo')"
+            class="size-full object-cover"
+            :src="deptLogo"
+          />
+          <span v-else class="text-muted-foreground text-xs">{{
+            $t('common.noData')
+          }}</span>
         </div>
         <label class="inline-flex cursor-pointer">
-          <input accept="image/*" class="hidden" type="file" @change="onLogoChange" />
-          <span class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-xs shadow-sm">
+          <input
+            accept="image/*"
+            class="hidden"
+            type="file"
+            @change="onLogoChange"
+          />
+          <span
+            class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-xs shadow-sm"
+          >
             {{ $t('system.dept.uploadLogo') }}
           </span>
         </label>

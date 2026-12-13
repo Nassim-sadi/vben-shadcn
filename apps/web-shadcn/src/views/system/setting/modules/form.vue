@@ -17,9 +17,7 @@ const emit = defineEmits<{ success: [] }>();
 const formData = ref<SystemSettingApi.Setting>();
 const imagePreview = ref('');
 const uploadBusy = ref(false);
-const isImageSetting = computed(() =>
-  formData.value?.settingType === 'image',
-);
+const isImageSetting = computed(() => formData.value?.settingType === 'image');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto' },
@@ -95,16 +93,25 @@ defineExpose({ modalApi });
     <Form class="mx-4" />
     <div v-if="isImageSetting" class="mx-4 mb-4 space-y-3">
       <div class="flex items-center gap-3">
-        <div class="bg-muted flex size-20 items-center justify-center overflow-hidden rounded-md border">
+        <div
+          class="bg-muted flex size-20 items-center justify-center overflow-hidden rounded-md border"
+        >
           <img
             v-if="imagePreview"
             :src="imagePreview"
             :alt="$t('system.setting.imagePreview')"
             class="size-full object-contain"
           />
-          <span v-else class="text-muted-foreground text-xs">{{ $t('common.noData') }}</span>
+          <span v-else class="text-muted-foreground text-xs">{{
+            $t('common.noData')
+          }}</span>
         </div>
-        <label class="inline-flex" :class="uploadBusy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'">
+        <label
+          class="inline-flex"
+          :class="
+            uploadBusy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+          "
+        >
           <input
             accept="image/png,image/jpeg,image/webp"
             class="sr-only"
@@ -112,12 +119,16 @@ defineExpose({ modalApi });
             type="file"
             @change="handleImageChange"
           />
-          <span class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center rounded-md border px-3 text-sm shadow-sm">
+          <span
+            class="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-9 items-center rounded-md border px-3 text-sm shadow-sm"
+          >
             {{ $t('system.setting.uploadImage') }}
           </span>
         </label>
       </div>
-      <p class="text-muted-foreground text-xs">{{ $t('system.setting.imageUploadHint') }}</p>
+      <p class="text-muted-foreground text-xs">
+        {{ $t('system.setting.imageUploadHint') }}
+      </p>
     </div>
   </Modal>
 </template>

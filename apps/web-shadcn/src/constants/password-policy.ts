@@ -16,7 +16,9 @@ export const PASSWORD_POLICY = {
 };
 
 export function isDisallowedPassword(value: string) {
-  return (PASSWORD_POLICY.disallowedPasswords as readonly string[]).includes(value);
+  return (PASSWORD_POLICY.disallowedPasswords as readonly string[]).includes(
+    value,
+  );
 }
 
 export function hasLetter(value: string) {

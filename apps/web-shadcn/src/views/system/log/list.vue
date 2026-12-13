@@ -8,17 +8,16 @@ import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getLogList } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
+import { useTableFilters } from '#/composables/useTableFilters';
 import { $t } from '#/locales';
 
-import { useTableFilters } from '#/composables/useTableFilters';
 import { useLogColumns, useLogGridFormSchema } from './data';
 
 const columnsFactory = () => useLogColumns();
 
 const { formOptions } = useTableFilters({ getSchema: useLogGridFormSchema });
 
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions,
   gridOptions: {
     columns: columnsFactory(),
@@ -51,13 +50,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <Grid :table-title="$t('system.log.list')">
-      <template #toolbar-tools>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
-      </template>
-    </Grid>
+    <Grid :table-title="$t('system.log.list')" />
   </Page>
 </template>

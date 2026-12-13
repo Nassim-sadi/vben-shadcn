@@ -48,7 +48,14 @@ export namespace SystemTranslationApi {
   export interface MatrixItem {
     cells: Record<string, MatrixCell | null>;
     displayOrder: number;
+    isSystem?: boolean;
     module?: null | string;
+    translationKey: string;
+  }
+
+  export interface TranslationKeyInput {
+    displayOrder?: number;
+    module?: string;
     translationKey: string;
   }
 
@@ -101,5 +108,20 @@ export async function saveTranslationMatrix(
   return requestClient.put<SystemTranslationApi.MatrixSaveResult>(
     '/system/translation/matrix',
     data,
+  );
+}
+
+export async function createTranslationKey(
+  data: SystemTranslationApi.TranslationKeyInput,
+) {
+  return requestClient.post<SystemTranslationApi.MatrixItem>(
+    '/system/translation/key',
+    data,
+  );
+}
+
+export async function deleteTranslationKey(translationKey: string) {
+  return requestClient.delete<boolean>(
+    `/system/translation/key/${encodeURIComponent(translationKey)}`,
   );
 }

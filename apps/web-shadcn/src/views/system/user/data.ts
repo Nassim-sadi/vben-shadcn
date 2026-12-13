@@ -131,7 +131,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
  * User details description list item
  * @param row User data
  */
-export function useDescriptionItems(row?: SystemUserApi.SystemUser): DescriptionsItemType[] {
+export function useDescriptionItems(
+  row?: SystemUserApi.SystemUser,
+): DescriptionsItemType[] {
   const dictStore = useDictStore();
   const enabled = row?.status === 1;
   return [
@@ -142,7 +144,10 @@ export function useDescriptionItems(row?: SystemUserApi.SystemUser): Description
       label: $t('system.user.deptName'),
       content: row?.deptName || row?.deptId,
     },
-    { label: $t('system.role.roleName'), content: row?.roleName || row?.roleCode },
+    {
+      label: $t('system.role.roleName'),
+      content: row?.roleName || row?.roleCode,
+    },
     { label: $t('system.user.mobile'), content: row?.mobile },
     { label: $t('system.user.photoPath'), content: row?.photoPath },
     {
@@ -161,7 +166,8 @@ export function useDescriptionItems(row?: SystemUserApi.SystemUser): Description
             color: enabled ? 'success' : 'error',
           },
           {
-            default: () => (enabled ? $t('common.enabled') : $t('common.disabled')),
+            default: () =>
+              enabled ? $t('common.enabled') : $t('common.disabled'),
           },
         ),
     },

@@ -74,7 +74,7 @@ const isMenuPopup = computed<MenuProvider['isMenuPopup']>(() => {
 });
 
 const getSlot = computed(() => {
-  // 更新插槽内容
+  // Update slot content
   const defaultSlots: VNodeArrayChildren = slots.default?.() ?? [];
 
   const originalSlot = flattedChildren(defaultSlots) as VNodeArrayChildren;
@@ -222,7 +222,7 @@ useMenuScroll(activePath, {
 //   scrollToActiveItem();
 // });
 
-// 默认展开菜单
+// Default expansion menu
 function initMenu() {
   const parentPaths = getActivePaths();
 
@@ -289,13 +289,13 @@ function closeMenu(path: string, parentPaths: string[]) {
 }
 
 /**
- * 点击展开菜单
+ *Click to expand menu
  */
 function openMenu(path: string, parentPaths: string[]) {
   if (openedMenus.value.includes(path)) {
     return;
   }
-  // 手风琴模式菜单
+  // Accordion Mode Menu
   if (props.accordion) {
     const activeParentPaths = getActivePaths();
     if (activeParentPaths.includes(path)) {
@@ -468,12 +468,12 @@ $namespace: vben;
     --menu-item-background-color: var(--menu-background-color);
     --menu-item-hover-color: hsl(var(--accent-foreground));
     --menu-item-hover-background-color: hsl(var(--accent));
-    --menu-item-active-color: hsl(var(--accent-foreground));
-    --menu-item-active-background-color: hsl(var(--accent));
+    --menu-item-active-color: hsl(var(--brand-accent-foreground));
+    --menu-item-active-background-color: hsl(var(--brand-accent));
     --menu-submenu-background-color: var(--menu-background-color);
-    --menu-submenu-hover-color: hsl(var(--accent-foreground));
+    --menu-submenu-hover-color: hsl(var(--brand-accent));
     --menu-submenu-hover-background-color: hsl(var(--accent));
-    --menu-submenu-active-color: hsl(var(--accent-foreground));
+    --menu-submenu-active-color: hsl(var(--brand-accent));
     --menu-submenu-active-background-color: transparent;
   }
 
@@ -484,12 +484,12 @@ $namespace: vben;
     --menu-item-background-color: var(--menu-background-color);
     --menu-item-hover-color: var(--menu-item-color);
     --menu-item-hover-background-color: hsl(var(--accent));
-    --menu-item-active-color: hsl(var(--primary));
-    --menu-item-active-background-color: hsl(var(--primary) / 15%);
+    --menu-item-active-color: hsl(var(--brand-accent-foreground));
+    --menu-item-active-background-color: hsl(var(--brand-accent) / 15%);
     --menu-submenu-background-color: var(--menu-background-color);
-    --menu-submenu-hover-color: hsl(var(--primary));
+    --menu-submenu-hover-color: hsl(var(--brand-accent));
     --menu-submenu-hover-background-color: hsl(var(--accent));
-    --menu-submenu-active-color: hsl(var(--primary));
+    --menu-submenu-active-color: hsl(var(--brand-accent));
     --menu-submenu-active-background-color: transparent;
   }
 
@@ -524,13 +524,13 @@ $namespace: vben;
       --menu-item-background-color: var(--menu-background-color);
       --menu-item-hover-color: hsl(var(--accent-foreground));
       --menu-item-hover-background-color: hsl(var(--accent));
-      --menu-item-active-color: hsl(var(--accent-foreground));
-      --menu-item-active-background-color: hsl(var(--accent));
+      --menu-item-active-color: hsl(var(--brand-accent-foreground));
+      --menu-item-active-background-color: hsl(var(--brand-accent));
       --menu-submenu-background-color: var(--menu-background-color);
-      --menu-submenu-hover-color: hsl(var(--accent-foreground));
+      --menu-submenu-hover-color: hsl(var(--brand-accent));
       --menu-submenu-hover-background-color: hsl(var(--accent));
-      --menu-submenu-active-color: hsl(var(--accent-foreground));
-      --menu-submenu-active-background-color: hsl(var(--accent));
+      --menu-submenu-active-color: hsl(var(--brand-accent));
+      --menu-submenu-active-background-color: hsl(var(--brand-accent) / 18%);
     }
 
     &.is-light {
@@ -539,13 +539,13 @@ $namespace: vben;
       --menu-item-background-color: var(--menu-background-color);
       --menu-item-hover-color: var(--menu-item-color);
       --menu-item-hover-background-color: hsl(var(--accent));
-      --menu-item-active-color: hsl(var(--primary));
-      --menu-item-active-background-color: hsl(var(--primary) / 15%);
+      --menu-item-active-color: hsl(var(--brand-accent-foreground));
+      --menu-item-active-background-color: hsl(var(--brand-accent) / 15%);
       --menu-submenu-background-color: var(--menu-background-color);
-      --menu-submenu-hover-color: hsl(var(--primary));
+      --menu-submenu-hover-color: hsl(var(--brand-accent));
       --menu-submenu-hover-background-color: hsl(var(--accent));
-      --menu-submenu-active-color: hsl(var(--primary));
-      --menu-submenu-active-background-color: hsl(var(--primary) / 15%);
+      --menu-submenu-active-color: hsl(var(--brand-accent));
+      --menu-submenu-active-background-color: hsl(var(--brand-accent) / 15%);
     }
   }
 }
@@ -656,7 +656,7 @@ $namespace: vben;
     //   }
     // }
   }
-  // 折叠菜单
+  // Collapse menu
 
   &.is-collapse {
     .#{$namespace}-menu__icon {
@@ -740,6 +740,17 @@ $namespace: vben;
     fill: var(--menu-item-active-color);
 
     @include menu-item-active;
+  }
+
+  .is-vertical.is-light &:not(.is-collapse-show-title).is-active::before {
+    position: absolute;
+    top: 20%;
+    left: 0;
+    width: 3px;
+    height: 60%;
+    content: '';
+    background-color: hsl(var(--brand-accent));
+    border-radius: 0 3px 3px 0;
   }
 
   &__content {

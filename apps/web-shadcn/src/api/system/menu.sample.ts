@@ -323,7 +323,9 @@ export function deleteSampleMenu(id: string): boolean {
   return remove(menuTree);
 }
 
-export function moveSampleMenu(move: SystemMenuApi.MenuMove): SystemMenu | null {
+export function moveSampleMenu(
+  move: SystemMenuApi.MenuMove,
+): null | SystemMenu {
   const isDescendant = (ancestorId: string, candidateId: string): boolean => {
     let current: string | undefined = candidateId;
     let guard = 0;
@@ -344,9 +346,11 @@ export function moveSampleMenu(move: SystemMenuApi.MenuMove): SystemMenu | null 
   if (parent?.type === 'button') return null;
 
   const oldSiblings =
-    oldPid === '0' ? menuTree : (findTreeById(menuTree, oldPid)?.children ?? []);
+    oldPid === '0'
+      ? menuTree
+      : (findTreeById(menuTree, oldPid)?.children ?? []);
   const oldIndex = oldSiblings.findIndex((n) => n.id === node.id);
-  if (oldIndex >= 0) oldSiblings.splice(oldIndex, 1);
+  if (oldIndex !== -1) oldSiblings.splice(oldIndex, 1);
 
   let newSiblings: SystemMenu[];
   if (newPid === '0') {

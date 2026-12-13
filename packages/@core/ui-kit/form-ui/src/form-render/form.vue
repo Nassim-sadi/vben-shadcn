@@ -132,7 +132,8 @@ const computedSchema = computed(
       const expandKey = isFormGroupSchema(schema)
         ? (schema.name ?? `group-${index}`)
         : schema.fieldName;
-      const hidden = formCollapsed.value && hiddenExpandKeys.value.has(expandKey);
+      const hidden =
+        formCollapsed.value && hiddenExpandKeys.value.has(expandKey);
 
       if (isFormGroupSchema(schema)) {
         if (schema.hide || schema.children.length === 0) {

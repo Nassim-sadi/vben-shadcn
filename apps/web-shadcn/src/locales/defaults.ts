@@ -37,8 +37,5 @@ export function getBundledMessage(
   lang: string,
   key: string,
 ): string | undefined {
-  if (lang !== 'en-US' && lang !== 'zh-CN' && lang !== 'zh-TW') {
-    return undefined;
-  }
-  return defaults[lang as I18nLanguage]?.[key];
+  return defaults[lang]?.[key];
 }

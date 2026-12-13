@@ -29,6 +29,7 @@ type BuiltinThemeType =
   | 'deep-blue'
   | 'deep-green'
   | 'default'
+  | 'forest'
   | 'gray'
   | 'green'
   | 'neutral'

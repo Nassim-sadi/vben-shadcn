@@ -27,21 +27,19 @@ onMounted(() => {
         color: ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9'],
         data: [
           {
-            name: $t(
-              'page.dashboard.analytics.analyticsVisitsSource.searchEngine',
-            ),
+            name: $t('page.dashboard.analytics.visitsSource.searchEngine'),
             value: 1048,
           },
           {
-            name: $t('page.dashboard.analytics.analyticsVisitsSource.direct'),
+            name: $t('page.dashboard.analytics.visitsSource.direct'),
             value: 735,
           },
           {
-            name: $t('page.dashboard.analytics.analyticsVisitsSource.email'),
+            name: $t('page.dashboard.analytics.visitsSource.email'),
             value: 580,
           },
           {
-            name: $t('page.dashboard.analytics.analyticsVisitsSource.alliance'),
+            name: $t('page.dashboard.analytics.visitsSource.alliance'),
             value: 484,
           },
         ],
@@ -64,7 +62,7 @@ onMounted(() => {
         labelLine: {
           show: false,
         },
-        name: $t('page.dashboard.analytics.analyticsVisitsSource.sourceTitle'),
+        name: $t('page.dashboard.analytics.visitsSource.sourceTitle'),
         radius: ['40%', '65%'],
         type: 'pie',
       },

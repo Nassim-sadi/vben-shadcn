@@ -9,7 +9,13 @@ import { AuthenticationLogin, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 import { preferences } from '@vben/preferences';
 
-import { hasLetter, hasNumber, hasSpecialChar, isDisallowedPassword, PASSWORD_POLICY } from '#/constants/password-policy';
+import {
+  hasLetter,
+  hasNumber,
+  hasSpecialChar,
+  isDisallowedPassword,
+  PASSWORD_POLICY,
+} from '#/constants/password-policy';
 import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'ChangePassword' });
@@ -60,7 +66,9 @@ const formSchema = computed((): VbenFormSchema[] => [
     rules: z
       .string()
       .min(PASSWORD_POLICY.minLength, {
-        message: $t('page.auth.passwordMinLength', { min: PASSWORD_POLICY.minLength }),
+        message: $t('page.auth.passwordMinLength', {
+          min: PASSWORD_POLICY.minLength,
+        }),
       })
       .refine((value) => !PASSWORD_POLICY.requireLetter || hasLetter(value), {
         message: $t('page.auth.passwordRequireLetter'),
@@ -68,9 +76,12 @@ const formSchema = computed((): VbenFormSchema[] => [
       .refine((value) => !PASSWORD_POLICY.requireNumber || hasNumber(value), {
         message: $t('page.auth.passwordRequireNumber'),
       })
-      .refine((value) => !PASSWORD_POLICY.requireSpecialChar || hasSpecialChar(value), {
-        message: $t('page.auth.passwordRequireSpecial'),
-      })
+      .refine(
+        (value) => !PASSWORD_POLICY.requireSpecialChar || hasSpecialChar(value),
+        {
+          message: $t('page.auth.passwordRequireSpecial'),
+        },
+      )
       .refine((value) => !isDisallowedPassword(value), {
         message: $t('page.auth.passwordCannotBeDefault', {
           value: PASSWORD_POLICY.disallowedPasswords[0] ?? '',

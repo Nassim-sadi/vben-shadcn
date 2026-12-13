@@ -3,7 +3,7 @@ import { setDictHandler } from '@vben/stores';
 import { getAllDictsApi, getDictApi, getDictVersionApi } from '#/api';
 
 /**
- * 初始化字典处理，通过 API 获取字典数据
+ * Initialize dictionary processing and obtain dictionary data through API
  */
 export function initDict() {
   setDictHandler({

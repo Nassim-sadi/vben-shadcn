@@ -1,7 +1,9 @@
 import type { BuiltinThemeType, TimezoneOption } from '@vben-core/typings';
 
 interface BuiltinThemePreset {
+  accentColor?: string;
   color: string;
+  darkAccentColor?: string;
   darkPrimaryColor?: string;
   primaryColor?: string;
   type: BuiltinThemeType;
@@ -31,6 +33,11 @@ const BUILT_IN_THEME_PRESETS: BuiltinThemePreset[] = [
   {
     color: 'hsl(161 90% 43%)',
     type: 'green',
+  },
+  {
+    accentColor: 'hsl(64 67% 70%)',
+    color: 'hsl(146 66% 36%)',
+    type: 'forest',
   },
   {
     color: 'hsl(240 5% 26%)',

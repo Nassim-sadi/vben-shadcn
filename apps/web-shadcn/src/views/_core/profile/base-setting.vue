@@ -9,7 +9,11 @@ import { preferences } from '@vben/preferences';
 import { useUserStore } from '@vben/stores';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { getUserInfoApi, updateUserProfileApi, uploadUserAvatarApi } from '#/api';
+import {
+  getUserInfoApi,
+  updateUserProfileApi,
+  uploadUserAvatarApi,
+} from '#/api';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/store';
 
@@ -46,7 +50,11 @@ const [Form, formApi] = useVbenForm({
       component: 'Input',
       fieldName: 'realName',
       label: $t('page.auth.realName'),
-      rules: z.string().min(1, { message: $t('ui.formRules.required', [$t('page.auth.realName')]) }),
+      rules: z
+        .string()
+        .min(1, {
+          message: $t('ui.formRules.required', [$t('page.auth.realName')]),
+        }),
     },
     {
       component: 'Input',
@@ -54,7 +62,7 @@ const [Form, formApi] = useVbenForm({
         maxlength: 20,
         onInput: (e: Event) => {
           const el = e.target as HTMLInputElement;
-          el.value = el.value.replace(/\D/g, '');
+          el.value = el.value.replaceAll(/\D/g, '');
         },
       },
       fieldName: 'mobile',
@@ -115,7 +123,8 @@ async function onSubmit(values: Record<string, any>) {
     await authStore.fetchUserInfo().catch(() => {});
     toast.success($t('page.auth.profileUpdated'));
   } catch (error: any) {
-    const message = error?.response?.data?.message || error?.message || 'Update failed';
+    const message =
+      error?.response?.data?.message || error?.message || 'Update failed';
     toast.error(message);
   } finally {
     saving.value = false;
@@ -146,11 +155,17 @@ onMounted(loadProfile);
   <div class="md:w-full lg:w-2/3 2xl:w-2/5">
     <div class="mb-6 flex items-center gap-4">
       <VbenAvatar
-        :src="avatarPreview || (userStore.userInfo as any)?.avatar || preferences.app.defaultAvatar"
+        :src="
+          avatarPreview ||
+          (userStore.userInfo as any)?.avatar ||
+          preferences.app.defaultAvatar
+        "
         class="size-16"
       />
       <div class="flex flex-col gap-2">
-        <div class="text-sm text-muted-foreground">{{ $t('page.auth.avatar') }}</div>
+        <div class="text-sm text-muted-foreground">
+          {{ $t('page.auth.avatar') }}
+        </div>
         <div>
           <input
             ref="fileInputRef"
@@ -172,7 +187,12 @@ onMounted(loadProfile);
     </div>
 
     <Form />
-    <VbenButton type="submit" class="mt-4" :loading="saving" @click="() => formApi.submitForm()">
+    <VbenButton
+      type="submit"
+      class="mt-4"
+      :loading="saving"
+      @click="() => formApi.submit()"
+    >
       {{ $t('page.auth.save') }}
     </VbenButton>
   </div>

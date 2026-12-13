@@ -23,31 +23,25 @@ onMounted(() => {
         color: ['#5ab1ef', '#b6a2de', '#67e0e3', '#2ec7c9'],
         data: [
           {
-            name: $t(
-              'page.dashboard.analytics.analyticsVisitsSales.outsourcing',
-            ),
+            name: $t('page.dashboard.analytics.visitsSales.outsourcing'),
             value: 500,
           },
           {
-            name: $t('page.dashboard.analytics.analyticsVisitsSales.custom'),
+            name: $t('page.dashboard.analytics.visitsSales.custom'),
             value: 310,
           },
           {
-            name: $t(
-              'page.dashboard.analytics.analyticsVisitsSales.techSupport',
-            ),
+            name: $t('page.dashboard.analytics.visitsSales.techSupport'),
             value: 274,
           },
           {
-            name: $t('page.dashboard.analytics.analyticsVisitsSales.remote'),
+            name: $t('page.dashboard.analytics.visitsSales.remote'),
             value: 400,
           },
         ].toSorted((a, b) => {
           return a.value - b.value;
         }),
-        name: $t(
-          'page.dashboard.analytics.analyticsVisitsSales.commercialShare',
-        ),
+        name: $t('page.dashboard.analytics.visitsSales.commercialShare'),
         radius: '80%',
         roseType: 'radius',
         type: 'pie',

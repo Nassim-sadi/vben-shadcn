@@ -140,6 +140,7 @@
     "builtin": {
       "title": "内置主题",
       "default": "默认",
+      "forest": "森林绿",
       "violet": "紫罗兰",
       "pink": "樱花粉",
       "rose": "玫瑰红",

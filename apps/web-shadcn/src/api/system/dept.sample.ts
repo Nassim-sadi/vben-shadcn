@@ -151,7 +151,7 @@ export function moveSampleDeptBatch(
         ? deptTree
         : (findTreeById(deptTree, oldPid)?.children ?? []);
     const oldIndex = oldSiblings.findIndex((n) => n.id === node.id);
-    if (oldIndex >= 0) {
+    if (oldIndex !== -1) {
       oldSiblings.splice(oldIndex, 1);
     }
 

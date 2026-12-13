@@ -68,8 +68,7 @@ export function useColumns<T = SystemRoleApi.SystemRole>(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.role.createUser'),
       width: 140,
     },
@@ -80,8 +79,7 @@ export function useColumns<T = SystemRoleApi.SystemRole>(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.role.updateUser'),
       width: 140,
     },
@@ -100,14 +98,22 @@ export function useColumns<T = SystemRoleApi.SystemRole>(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['SystemRole:edit']) },
+          {
+            code: 'edit',
+            iconColor: 'orange',
+            show: () => hasAccessByCodes(['SystemRole:edit']),
+          },
           { code: 'detail', show: () => hasAccessByCodes(['SystemRole']) },
           {
             code: 'permissions',
             icon: 'lucide:shield-check',
             show: () => hasAccessByCodes(['SystemRole:setPermissions']),
           },
-          { code: 'delete', iconColor: 'red', show: () => hasAccessByCodes(['SystemRole:delete']) },
+          {
+            code: 'delete',
+            iconColor: 'red',
+            show: () => hasAccessByCodes(['SystemRole:delete']),
+          },
         ],
       },
       field: 'operation',

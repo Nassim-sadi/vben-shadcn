@@ -80,7 +80,11 @@ function menuIcon(menu: MenuRecordRaw) {
 }
 
 .vben-normal-menu.is-dark .vben-normal-menu__item:not(.is-active):hover {
-  @apply text-foreground;
+  color: hsl(var(--brand-accent-foreground));
+}
+
+.vben-normal-menu.is-dark .vben-normal-menu__item.is-active {
+  color: hsl(var(--brand-accent-foreground));
 }
 
 .vben-normal-menu.is-dark
@@ -89,7 +93,7 @@ function menuIcon(menu: MenuRecordRaw) {
 .vben-normal-menu.is-dark
   .vben-normal-menu__item.is-active
   .vben-normal-menu__icon {
-  @apply text-foreground;
+  color: hsl(var(--brand-accent-foreground));
 }
 
 .vben-normal-menu.is-collapse .vben-normal-menu__name {
@@ -126,16 +130,19 @@ function menuIcon(menu: MenuRecordRaw) {
 }
 
 .vben-normal-menu__item.is-active {
-  @apply bg-primary text-primary dark:bg-accent;
+  background-color: hsl(var(--brand-accent));
+  color: hsl(var(--brand-accent-foreground));
 }
 
 .vben-normal-menu__item.is-active .vben-normal-menu__name,
 .vben-normal-menu__item.is-active .vben-normal-menu__icon {
-  @apply text-primary-foreground font-semibold;
+  color: hsl(var(--brand-accent-foreground));
+  font-weight: 600;
 }
 
 .vben-normal-menu__item:not(.is-active):hover {
-  @apply bg-heavy text-primary dark:bg-accent dark:text-foreground;
+  background-color: hsl(var(--brand-accent-hover));
+  color: hsl(var(--brand-accent-foreground));
 }
 
 .vben-normal-menu__item:hover .vben-normal-menu__icon {

@@ -107,7 +107,10 @@ export function useClassesFormSchema(): VbenFormSchema[] {
       label: $t('system.classes.remark'),
       rules: z
         .string()
-        .max(100, $t('ui.formRules.maxLength', [$t('system.classes.remark'), 100]))
+        .max(
+          100,
+          $t('ui.formRules.maxLength', [$t('system.classes.remark'), 100]),
+        )
         .nullish(),
     },
   ];
@@ -159,8 +162,7 @@ export function useClassesColumns(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.classes.createUser'),
       width: 140,
     },
@@ -171,8 +173,7 @@ export function useClassesColumns(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.classes.updateUser'),
       width: 140,
     },
@@ -191,7 +192,11 @@ export function useClassesColumns(
         },
         name: 'CellOperation',
         options: [
-          { code: 'edit', iconColor: 'orange', show: () => hasAccessByCodes(['BaseClasses:edit']) },
+          {
+            code: 'edit',
+            iconColor: 'orange',
+            show: () => hasAccessByCodes(['BaseClasses:edit']),
+          },
           {
             code: 'delete',
             iconColor: 'red',

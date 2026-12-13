@@ -48,7 +48,7 @@ export namespace SystemDictApi {
     styleCode: string;
     subStyleCode: string;
     subStyleName: string;
-    subStyleNameExt?: string | null;
+    subStyleNameExt?: null | string;
     updateTime?: string;
     updateUserCode?: string;
     updateUserName?: string;
@@ -75,7 +75,7 @@ export namespace SystemDictApi {
     displayOrder: number;
     id: number;
     nodeKey: string;
-    nodeType: 'type' | 'data';
+    nodeType: 'data' | 'type';
     parentKey: string;
     parentStyleCode?: string;
     remark?: string;
@@ -83,7 +83,7 @@ export namespace SystemDictApi {
     styleName?: string;
     subStyleCode?: string;
     subStyleName?: string;
-    subStyleNameExt?: string | null;
+    subStyleNameExt?: null | string;
     updateTime?: string;
     updateUserCode?: string;
     updateUserName?: string;
@@ -96,12 +96,25 @@ const USE_SAMPLE_DATA = import.meta.env.VITE_SYSTEM_SAMPLE === 'true';
 
 type DictTypeWrite = Omit<
   SystemDictApi.SystemDictType,
-  'children' | 'createTime' | 'createUserCode' | 'createUserName' | 'id' | 'updateTime' | 'updateUserCode' | 'updateUserName'
+  | 'children'
+  | 'createTime'
+  | 'createUserCode'
+  | 'createUserName'
+  | 'id'
+  | 'updateTime'
+  | 'updateUserCode'
+  | 'updateUserName'
 >;
 
 type DictDataWrite = Omit<
   SystemDictApi.SystemDictData,
-  'createTime' | 'createUserCode' | 'createUserName' | 'id' | 'updateTime' | 'updateUserCode' | 'updateUserName'
+  | 'createTime'
+  | 'createUserCode'
+  | 'createUserName'
+  | 'id'
+  | 'updateTime'
+  | 'updateUserCode'
+  | 'updateUserName'
 >;
 
 /** Get the combined type + data tree for the admin grid. */
@@ -109,9 +122,12 @@ async function getDictTree(params: Recordable<any> = {}) {
   if (USE_SAMPLE_DATA) {
     return querySampleDictTree(params);
   }
-  return requestClient.get<SystemDictApi.SystemDictNode[]>('/system/dict/tree', {
-    params,
-  });
+  return requestClient.get<SystemDictApi.SystemDictNode[]>(
+    '/system/dict/tree',
+    {
+      params,
+    },
+  );
 }
 
 /**
@@ -139,7 +155,10 @@ async function createDictType(data: DictTypeWrite) {
   if (USE_SAMPLE_DATA) {
     return createSampleDictType(data);
   }
-  return requestClient.post<SystemDictApi.SystemDictType>('/system/dict/type', data);
+  return requestClient.post<SystemDictApi.SystemDictType>(
+    '/system/dict/type',
+    data,
+  );
 }
 
 async function updateDictType(styleCode: string, data: Partial<DictTypeWrite>) {
@@ -197,10 +216,16 @@ async function createDictData(data: DictDataWrite) {
   if (USE_SAMPLE_DATA) {
     return createSampleDictData(data);
   }
-  return requestClient.post<SystemDictApi.SystemDictData>('/system/dict/data', data);
+  return requestClient.post<SystemDictApi.SystemDictData>(
+    '/system/dict/data',
+    data,
+  );
 }
 
-async function updateDictData(subStyleCode: string, data: Partial<DictDataWrite>) {
+async function updateDictData(
+  subStyleCode: string,
+  data: Partial<DictDataWrite>,
+) {
   if (USE_SAMPLE_DATA) {
     return updateSampleDictData(subStyleCode, data);
   }

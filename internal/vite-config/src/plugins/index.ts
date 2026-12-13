@@ -28,6 +28,7 @@ import { viteLicensePlugin } from './license';
 import { viteNitroMockPlugin } from './nitro-mock';
 import { vitePrintPlugin } from './print';
 import { viteTailwindReferencePlugin } from './tailwind-reference';
+import { viteThemeCssGeneratorPlugin } from './theme-css-generator';
 import { viteVxeTableImportsPlugin } from './vxe-table';
 
 /**
@@ -256,6 +257,7 @@ export {
   viteDayjsPlugin,
   viteDtsPlugin,
   viteHtmlPlugin,
+  viteThemeCssGeneratorPlugin,
   viteVisualizerPlugin,
   viteVxeTableImportsPlugin,
 };

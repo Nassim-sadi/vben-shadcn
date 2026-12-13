@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { BaseModuleConfig } from './config';
+
 import type {
   OnActionClickParams,
   VxeTableGridOptions,
@@ -16,12 +18,11 @@ import { Button } from '@vben-core/shadcn-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteBase, getBaseList } from '#/api';
-import { ResetColumnWidthButton } from '#/components/ui/app';
 import { useTableFilters } from '#/composables/useTableFilters';
 import { $t } from '#/locales';
 
 import BaseForm from './BaseForm.vue';
-import { getBaseModuleConfig, type BaseModuleConfig } from './config';
+import { getBaseModuleConfig } from './config';
 
 const props = defineProps<{
   module: string;
@@ -112,9 +113,7 @@ async function onDelete(row: BaseDataApi.BaseRecord) {
     return;
   }
 
-  const hideLoading = toast.loading(
-    $t('ui.actionMessage.deleting', [name]),
-  );
+  const hideLoading = toast.loading($t('ui.actionMessage.deleting', [name]));
   try {
     await deleteBase(config.key, rowKey(row));
     toast.success($t('ui.actionMessage.deleteSuccess', [name]), {
@@ -143,10 +142,6 @@ function refreshGrid() {
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create', [$t(config.nameKey)]) }}
         </Button>
-        <ResetColumnWidthButton
-          :columns-factory="columnsFactory"
-          :grid-api="gridApi"
-        />
       </template>
     </Grid>
   </Page>

@@ -105,8 +105,11 @@ async function onStatusChange(newStatus: 'N' | 'Y', row: LanguageRow) {
     toast.error($t('system.language.defaultCannotDisable'));
     return false;
   }
-  const statusLabel = newStatus === 'Y' ? $t('common.enabled') : $t('common.disabled');
-  const ok = window.confirm($t('ui.actionMessage.updateStatusConfirm', [row.langCode, statusLabel]));
+  const statusLabel =
+    newStatus === 'Y' ? $t('common.enabled') : $t('common.disabled');
+  const ok = window.confirm(
+    $t('ui.actionMessage.updateStatusConfirm', [row.langCode, statusLabel]),
+  );
   if (!ok) return false;
   try {
     await updateLanguage(row.langCode, { fflag: newStatus });

@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue';
 import { UserRoundPen } from '@vben/icons';
 import { $t } from '@vben/locales';
 import { BUILT_IN_THEME_PRESETS } from '@vben/preferences';
-import { convertToHsl, TinyColor } from '@vben/utils';
+import { adaptAccentForDarkMode, convertToHsl, TinyColor } from '@vben/utils';
 
 import { useThrottleFn } from '@vueuse/core';
 
@@ -53,6 +53,9 @@ function typeView(name: BuiltinThemeType) {
     }
     case 'default': {
       return $t('preferences.theme.builtin.default');
+    }
+    case 'forest': {
+      return $t('preferences.theme.builtin.forest');
     }
     case 'gray': {
       return $t('preferences.theme.builtin.gray');
@@ -103,6 +106,16 @@ function selectColor() {
   colorInput.value?.[0]?.click?.();
 }
 
+function swatchAccentColor(theme: BuiltinThemePreset) {
+  if (props.isDark) {
+    if (theme.darkAccentColor) return theme.darkAccentColor;
+    return theme.accentColor
+      ? adaptAccentForDarkMode(theme.accentColor)
+      : undefined;
+  }
+  return theme.accentColor;
+}
+
 watch(
   () => [modelValue.value, props.isDark] as [BuiltinThemeType, boolean],
   ([themeType, isDark]) => {
@@ -133,8 +146,14 @@ watch(
           <template v-if="theme.type !== 'custom'">
             <div
               :style="{ backgroundColor: theme.color }"
-              class="mx-9 my-2 size-5 rounded-md"
-            ></div>
+              class="relative mx-9 my-2 size-5 rounded-md"
+            >
+              <span
+                v-if="swatchAccentColor(theme)"
+                :style="{ backgroundColor: swatchAccentColor(theme) }"
+                class="border-background absolute -right-1 -bottom-1 size-2.5 rounded-full border"
+              ></span>
+            </div>
           </template>
           <template v-else>
             <div class="size-full px-9 py-2" @click.stop="selectColor">

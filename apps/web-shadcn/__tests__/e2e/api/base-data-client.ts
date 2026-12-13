@@ -4,8 +4,8 @@ import { expect } from '@playwright/test';
 
 export type ApiEnvelope<T> = {
   code: number;
-  data: T | null;
-  message?: string | null;
+  data: null | T;
+  message?: null | string;
 };
 
 export type LoginData = {
@@ -24,7 +24,7 @@ export type BaseRecord = {
 };
 
 type RequestData = Record<string, unknown>;
-type QueryValue = boolean | number | string | undefined | null;
+type QueryValue = boolean | null | number | string | undefined;
 
 /**
  * Calls the same HTTP surface the frontend uses. The frontend dev server
@@ -37,6 +37,44 @@ export class BaseDataClient {
   private token = '';
 
   constructor(private readonly request: APIRequestContext) {}
+
+  async create(module: string, data: RequestData) {
+    return await this.ok<BaseRecord>('POST', `/base/${module}`, data);
+  }
+
+  async fail(
+    method: 'DELETE' | 'GET' | 'POST' | 'PUT',
+    path: string,
+    data?: RequestData,
+  ) {
+    const { body, status } = await this.raw(method, path, data);
+    const label = `${method} ${path} (HTTP ${status})`;
+
+    expect(body, `${label} response`).not.toBeNull();
+    expect(body!.code, `${label} should fail`).not.toBe(0);
+    return body!;
+  }
+
+  async list(module: string, params: Record<string, QueryValue> = {}) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null) {
+        query.set(key, String(value));
+      }
+    }
+    const suffix = query.toString();
+    const path = `/base/${module}/list${suffix ? `?${suffix}` : ''}`;
+    return await this.ok<PagedResult<BaseRecord>>('GET', path);
+  }
+
+  async login(
+    username = process.env.MES_API_USERNAME ?? 'admin',
+    password = process.env.MES_API_PASSWORD ?? 'admin@1234',
+  ) {
+    const data = await this.loginData(username, password);
+    this.token = data.accessToken;
+    return data;
+  }
 
   async loginData(
     username = process.env.MES_API_USERNAME ?? 'admin',
@@ -54,17 +92,20 @@ export class BaseDataClient {
     return body!.data!;
   }
 
-  async login(
-    username = process.env.MES_API_USERNAME ?? 'admin',
-    password = process.env.MES_API_PASSWORD ?? 'admin@1234',
-  ) {
-    const data = await this.loginData(username, password);
-    this.token = data.accessToken;
-    return data;
-  }
+  async ok<T>(
+    method: 'DELETE' | 'GET' | 'POST' | 'PUT',
+    path: string,
+    data?: RequestData,
+  ): Promise<T> {
+    const { body, status } = await this.raw<T>(method, path, data);
+    const label = `${method} ${path} (HTTP ${status})`;
 
-  setToken(token: string) {
-    this.token = token;
+    expect(body, `${label} response`).not.toBeNull();
+    expect(
+      body!.code,
+      `${label}: ${body!.message ?? 'unexpected response'}`,
+    ).toBe(0);
+    return body!.data as T;
   }
 
   async raw<T>(
@@ -99,49 +140,15 @@ export class BaseDataClient {
     return { body, status: response.status() };
   }
 
-  async ok<T>(
-    method: 'DELETE' | 'GET' | 'POST' | 'PUT',
-    path: string,
-    data?: RequestData,
-  ): Promise<T> {
-    const { body, status } = await this.raw<T>(method, path, data);
-    const label = `${method} ${path} (HTTP ${status})`;
-
-    expect(body, `${label} response`).not.toBeNull();
-    expect(
-      body!.code,
-      `${label}: ${body!.message ?? 'unexpected response'}`,
-    ).toBe(0);
-    return body!.data as T;
+  async remove(module: string, key: string) {
+    return await this.ok<boolean>(
+      'DELETE',
+      `/base/${module}/${encodeURIComponent(key)}`,
+    );
   }
 
-  async fail(
-    method: 'DELETE' | 'GET' | 'POST' | 'PUT',
-    path: string,
-    data?: RequestData,
-  ) {
-    const { body, status } = await this.raw(method, path, data);
-    const label = `${method} ${path} (HTTP ${status})`;
-
-    expect(body, `${label} response`).not.toBeNull();
-    expect(body!.code, `${label} should fail`).not.toBe(0);
-    return body!;
-  }
-
-  async list(module: string, params: Record<string, QueryValue> = {}) {
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null) {
-        query.set(key, String(value));
-      }
-    }
-    const suffix = query.toString();
-    const path = `/base/${module}/list${suffix ? `?${suffix}` : ''}`;
-    return await this.ok<PagedResult<BaseRecord>>('GET', path);
-  }
-
-  async create(module: string, data: RequestData) {
-    return await this.ok<BaseRecord>('POST', `/base/${module}`, data);
+  setToken(token: string) {
+    this.token = token;
   }
 
   async update(module: string, key: string, data: RequestData) {
@@ -149,13 +156,6 @@ export class BaseDataClient {
       'PUT',
       `/base/${module}/${encodeURIComponent(key)}`,
       data,
-    );
-  }
-
-  async remove(module: string, key: string) {
-    return await this.ok<boolean>(
-      'DELETE',
-      `/base/${module}/${encodeURIComponent(key)}`,
     );
   }
 }
@@ -166,10 +166,6 @@ export class TestDataCleanup {
 
   constructor(private readonly client: BaseDataClient) {}
 
-  track(module: string, key: string) {
-    this.entries.push({ module, key });
-  }
-
   async run() {
     for (const { module, key } of [...this.entries].reverse()) {
       try {
@@ -179,6 +175,10 @@ export class TestDataCleanup {
       }
     }
     this.entries.length = 0;
+  }
+
+  track(module: string, key: string) {
+    this.entries.push({ module, key });
   }
 }
 

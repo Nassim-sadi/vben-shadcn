@@ -60,7 +60,11 @@ const [Modal, modalApi] = useVbenModal<null | SystemUserApi.SystemUser>({
 defineExpose({ modalApi });
 </script>
 <template>
-  <Modal :confirm-text="$t('common.save')" :title="$t('system.user.assignRole')" class="w-full max-w-96">
+  <Modal
+    :confirm-text="$t('common.save')"
+    :title="$t('system.user.assignRole')"
+    class="w-full max-w-96"
+  >
     <Spin :spinning="loadingRoles || loading" class="w-full">
       <SelectField
         v-model="selectedRoleCode"

@@ -7,6 +7,8 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
+        accent:
+          'border-transparent bg-brand-accent text-brand-accent-foreground [a&]:hover:bg-brand-accent-hover',
         default:
           'border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
         secondary:

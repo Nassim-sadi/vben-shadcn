@@ -4,7 +4,8 @@ import { computed } from 'vue';
 
 import { createContext } from '@vben-core/shadcn-ui';
 
-export interface FormRenderContext extends FormLabelWidthContext, FormRenderProps {
+export interface FormRenderContext
+  extends FormLabelWidthContext, FormRenderProps {
   canCollapse?: boolean;
   isCalculated?: boolean;
 }

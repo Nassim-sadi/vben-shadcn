@@ -14,6 +14,7 @@ interface Props extends MenuRecordBadgeRaw {
 const props = withDefaults(defineProps<Props>(), {});
 
 const variantsMap: Record<string, string> = {
+  accent: 'bg-brand-accent text-brand-accent-foreground',
   default: 'bg-gray-500',
   destructive: 'bg-destructive',
   primary: 'bg-primary',
@@ -47,9 +48,14 @@ const badgeStyle = computed(() => {
     <BadgeDot v-if="isDot" :dot-class="badgeClass" :dot-style="badgeStyle" />
     <div
       v-else
-      :class="badgeClass"
+      :class="[
+        badgeClass,
+        badgeVariants === 'accent'
+          ? 'text-brand-accent-foreground'
+          : 'text-primary-foreground',
+      ]"
       :style="badgeStyle"
-      class="flex-center rounded-xl px-1.5 py-0.5 text-[10px] text-primary-foreground"
+      class="flex-center rounded-xl px-1.5 py-0.5 text-[10px]"
     >
       {{ badge }}
     </div>

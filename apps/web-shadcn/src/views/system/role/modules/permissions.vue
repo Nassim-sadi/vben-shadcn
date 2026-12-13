@@ -28,10 +28,7 @@ const [Modal, modalApi] = useVbenModal<null | SystemRoleApi.SystemRole>({
     if (!role.value) return;
     modalApi.lock();
     try {
-      await updateRolePermissions(
-        role.value.id,
-        checkedKeys.value as string[],
-      );
+      await updateRolePermissions(role.value.id, checkedKeys.value as string[]);
       modalApi.close();
       emit('success');
     } finally {

@@ -140,6 +140,7 @@
     "builtin": {
       "title": "Built-in",
       "default": "Default",
+      "forest": "Forest",
       "violet": "Violet",
       "pink": "Pink",
       "rose": "Rose",

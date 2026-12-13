@@ -42,6 +42,8 @@ export namespace SystemMenuApi {
     component?: string;
     /** Menu ID */
     id: string;
+    /** Optional i18n key used by frontend to resolve title. */
+    menuNameKey?: string;
     createTime?: string;
     createUserCode?: string;
     createUserName?: string;
@@ -92,6 +94,8 @@ export namespace SystemMenuApi {
       query?: Recordable<any>;
       /** Menu title */
       title?: string;
+      /** Optional i18n key for title resolution */
+      titleKey?: string;
     };
     /** Menu name */
     name: string;

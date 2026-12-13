@@ -102,9 +102,10 @@ test.describe('Translation registry API via frontend calls', () => {
       '/i18n/languages',
     );
 
-    expect(languages.length, 'at least one language is enabled').toBeGreaterThan(
-      0,
-    );
+    expect(
+      languages.length,
+      'at least one language is enabled',
+    ).toBeGreaterThan(0);
     expect(
       languages.every(
         (language) =>
@@ -150,7 +151,7 @@ test.describe('Translation registry API via frontend calls', () => {
     );
     expect(defaults, 'exactly one enabled default').toHaveLength(1);
 
-    const defaultLanguage = defaults[0]!;
+    const defaultLanguage = defaults[0];
     const refused = await client.raw(
       'PUT',
       `/system/language/${encodeURIComponent(defaultLanguage.langCode)}`,
@@ -220,7 +221,10 @@ test.describe('Translation registry API via frontend calls', () => {
     )?.cells?.[targetLang];
     expect(resetCell, 'reset row is still returned').toBeTruthy();
     expect(resetCell?.value ?? null, 'reset value is hidden').toBeNull();
-    expect(resetCell?.version, 'reset row has a concurrency version').toBeTruthy();
+    expect(
+      resetCell?.version,
+      'reset row has a concurrency version',
+    ).toBeTruthy();
     if (!resetCell?.version) {
       return;
     }

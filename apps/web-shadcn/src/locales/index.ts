@@ -2,12 +2,19 @@ import type { App } from 'vue';
 
 import type { LocaleSetupOptions, SupportedLanguagesType } from '@vben/locales';
 
+import type {
+  I18nLanguageOption,
+  I18nRuntimeMeta,
+  I18nVersionResponse,
+} from '#/api/i18n';
+
+import { setSupportLanguages } from '@vben/constants';
 import {
   $t,
   setupI18n as coreSetup,
+  $te as coreTe,
   loadLocalesMapFromDir,
 } from '@vben/locales';
-import { setSupportLanguages } from '@vben/constants';
 import { preferences, updatePreferences } from '@vben/preferences';
 
 import dayjs from 'dayjs';
@@ -19,9 +26,6 @@ import {
   fetchI18nVersion,
   readI18nCache,
   writeI18nCache,
-  type I18nLanguageOption,
-  type I18nRuntimeMeta,
-  type I18nVersionResponse,
 } from '#/api/i18n';
 
 const modules = import.meta.glob('./langs/**/*.json');
@@ -165,7 +169,7 @@ async function loadRuntimeLanguages(): Promise<string> {
  * A failed version/bundle request never blocks app startup.
  */
 async function loadMessages(lang: SupportedLanguagesType) {
-  const langCode = String(lang);
+  const langCode = normalizeLocaleCode(String(lang));
   let cache = readI18nCache();
   let versionInfo: I18nVersionResponse | null = null;
 
@@ -196,7 +200,8 @@ async function loadMessages(lang: SupportedLanguagesType) {
 
       const latest = readI18nCache() ?? cache;
       if (latest) {
-        latest.version = versionInfo?.version || latest.version || bundle.version;
+        latest.version =
+          versionInfo?.version || latest.version || bundle.version;
         latest.defaultLang =
           versionInfo?.defaultLang || latest.defaultLang || activeDefaultLang;
         latest.bundles = { ...latest.bundles, [langCode]: overrides };
@@ -210,10 +215,7 @@ async function loadMessages(lang: SupportedLanguagesType) {
   }
 
   const fallbackLang =
-    runtime?.fallbackLang ||
-    cache?.defaultLang ||
-    activeDefaultLang ||
-    'en-US';
+    runtime?.fallbackLang || cache?.defaultLang || activeDefaultLang || 'en-US';
   const bundledLang = findBundledLanguage(langCode, fallbackLang);
   const appLocaleMessages = await localesMap[bundledLang]?.();
   const messages = cloneMessages(appLocaleMessages?.default);
@@ -231,9 +233,19 @@ async function loadMessages(lang: SupportedLanguagesType) {
   return messages;
 }
 
+function normalizeLocaleCode(lang: string) {
+  const lower = lang?.toLowerCase?.();
+  if (lower === 'fr') return 'fr-FR';
+  return lang;
+}
+
 function findBundledLanguage(lang: string, fallbackLang: string) {
+  const normalizedLang = normalizeLocaleCode(lang);
+  const normalizedFallback = normalizeLocaleCode(fallbackLang);
   const candidates = [
+    normalizedLang,
     lang,
+    normalizedFallback,
     fallbackLang,
     activeDefaultLang,
     'en-US',
@@ -241,6 +253,10 @@ function findBundledLanguage(lang: string, fallbackLang: string) {
   ];
 
   for (const candidate of candidates) {
+    const normalized = normalizeLocaleCode(candidate);
+    if (normalized && localesMap[normalized]) {
+      return normalized;
+    }
     if (candidate && localesMap[candidate]) {
       return candidate;
     }
@@ -301,4 +317,6 @@ async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
   });
 }
 
-export { $t, setupI18n };
+const $te: typeof coreTe = coreTe;
+
+export { $t, $te, setupI18n };

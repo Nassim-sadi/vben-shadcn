@@ -264,6 +264,21 @@
       "title": "Type de badge"
     },
     "badgeVariants": "Style de badge",
+    "baseData": "Données de base",
+    "baseDataClasses": "Équipes",
+    "baseDataCity": "Villes",
+    "baseDataColor": "Couleurs",
+    "baseDataDict": "Dictionnaire",
+    "baseDataFieldEn": "Champ EN",
+    "baseDataLine": "Lignes",
+    "baseDataLineSite": "Sites de ligne",
+    "baseDataLineSiteScanUser": "Utilisateurs de scan de ligne",
+    "baseDataModelMaterial": "Matériaux",
+    "baseDataModelNumber": "Modèles",
+    "baseDataModelSite": "Sites de modèle",
+    "baseDataSite": "Sites",
+    "baseDataUserWarehouse": "Entrepôts utilisateur",
+    "baseDataWarehouse": "Entrepôts",
     "component": "Composant",
     "createTime": "Heure de création",
     "createUser": "Utilisateur de création",
@@ -294,7 +309,9 @@
     "typeLink": "Lien",
     "typeMenu": "Menu",
     "updateTime": "Heure de mise à jour",
-    "updateUser": "Utilisateur de mise à jour"
+    "updateUser": "Utilisateur de mise à jour",
+    "menuNameKey": "Clé i18n du menu",
+    "menuNameKeyHelp": "Clé i18n optionnelle (ex. system.user.title). Si présente, le titre du menu est résolu par cette clé."
   },
   "role": {
     "createTime": "Heure de création",
@@ -319,6 +336,7 @@
     "appLoginImage": "Image de la page de connexion",
     "appLoginTitle": "Titre de la page de connexion",
     "appLogo": "Logo",
+    "appFavicon": "Favicon",
     "appTitle": "Titre de l'application",
     "copyrightCompanyName": "Entreprise du copyright",
     "copyrightCompanySiteLink": "Site web de l'entreprise du copyright",
@@ -341,7 +359,16 @@
     "valuePlaceholder": "Saisir une valeur",
     "groupBranding": "Marque",
     "groupLogin": "Page de connexion",
-    "groupCopyright": "Copyright"
+    "groupCopyright": "Copyright",
+    "brandingDesc": "Nom et icônes utilisés dans l'en-tête et l'onglet du navigateur.",
+    "appTitleDesc": "Affiché dans l'onglet du navigateur et l'en-tête.",
+    "appFaviconDesc": "Petite icône affichée dans l'onglet du navigateur.",
+    "loginDesc": "Image d'arrière-plan et texte affiché en dessous.",
+    "appLoginTitleDesc": "Optionnel. Affiché sous l'image de connexion.",
+    "appLoginDescriptionDesc": "Optionnel. Affiché sous le titre.",
+    "copyrightDesc": "Ligne de copyright en bas de la page de connexion.",
+    "copyrightEnableDesc": "Désactiver pour masquer toute la ligne de copyright.",
+    "copyrightIcpLinkDesc": "Lien vers lequel pointe le numéro d'enregistrement. Optionnel."
   },
   "title": "Gestion du système",
   "translation": {
@@ -385,7 +412,16 @@
     "updateTime": "Heure de mise à jour",
     "updateUser": "Utilisateur de mise à jour",
     "value": "Texte",
-    "valueSpecial": "Le texte ne peut pas contenir le signe at ou le caractère pipe, et les accolades doivent être équilibrées."
+    "valueSpecial": "Le texte ne peut pas contenir le signe at ou le caractère pipe, et les accolades doivent être équilibrées.",
+    "addKey": "Ajouter une clé",
+    "deleteKey": "Supprimer la clé",
+    "keyPlaceholder": "ex. page.custom.myTitle",
+    "modulePlaceholder": "ex. page",
+    "deleteKeyConfirm": "Supprimer la clé personnalisée {0} ? Les traductions existantes de cette clé seront désactivées.",
+    "systemKeyProtected": "Les clés système/fournies ne peuvent pas être supprimées.",
+    "keyCreated": "Clé créée.",
+    "keyDeleted": "Clé supprimée.",
+    "keyExists": "Cette clé de traduction existe déjà."
   },
   "user": {
     "assignRole": "Attribuer un rôle",

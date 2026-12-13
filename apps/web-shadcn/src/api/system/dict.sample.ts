@@ -41,7 +41,7 @@ function bumpVersion() {
   dictVersion += 1;
 }
 
-function clean(value?: string | null): string | undefined {
+function clean(value?: null | string): string | undefined {
   return value?.trim() || undefined;
 }
 
@@ -65,7 +65,7 @@ function buildInitialTypes(): SystemDictType[] {
 
 function buildInitialData(): SystemDictData[] {
   const now = formatDateTime(new Date());
-  const rows: Array<[string, string, string, string | null, number]> = [
+  const rows: Array<[string, string, string, null | string, number]> = [
     ['user_gender', '1', 'Male', null, 1],
     ['user_gender', '2', 'Female', null, 2],
     ['order_status', 'order_pending', 'Pending', null, 1],
@@ -85,28 +85,36 @@ function buildInitialData(): SystemDictData[] {
     ['attendance_type', 'attendance_business_trip', 'Business Trip', null, 4],
   ];
 
-  return rows.map(([styleCode, subStyleCode, subStyleName, ext, order], index) => ({
-    createTime: now,
-    displayOrder: order,
-    id: index + 1,
-    styleCode,
-    subStyleCode,
-    subStyleName,
-    subStyleNameExt: ext,
-  }));
+  return rows.map(
+    ([styleCode, subStyleCode, subStyleName, ext, order], index) => ({
+      createTime: now,
+      displayOrder: order,
+      id: index + 1,
+      styleCode,
+      subStyleCode,
+      subStyleName,
+      subStyleNameExt: ext,
+    }),
+  );
 }
 
-let dictTypeStore: SystemDictType[] = buildInitialTypes();
-let dictDataStore: SystemDictData[] = buildInitialData();
+const dictTypeStore: SystemDictType[] = buildInitialTypes();
+const dictDataStore: SystemDictData[] = buildInitialData();
 
-function siblingTypes(parentStyleCode: string, exclude?: string): SystemDictType[] {
+function siblingTypes(
+  parentStyleCode: string,
+  exclude?: string,
+): SystemDictType[] {
   return dictTypeStore
     .filter(
       (item) =>
-        item.parentStyleCode === parentStyleCode &&
-        item.styleCode !== exclude,
+        item.parentStyleCode === parentStyleCode && item.styleCode !== exclude,
     )
-    .toSorted((a, b) => a.displayOrder - b.displayOrder || a.styleCode.localeCompare(b.styleCode));
+    .toSorted(
+      (a, b) =>
+        a.displayOrder - b.displayOrder ||
+        a.styleCode.localeCompare(b.styleCode),
+    );
 }
 
 function siblingData(styleCode: string, exclude?: string): SystemDictData[] {
@@ -116,7 +124,8 @@ function siblingData(styleCode: string, exclude?: string): SystemDictData[] {
     )
     .toSorted(
       (a, b) =>
-        a.displayOrder - b.displayOrder || a.subStyleCode.localeCompare(b.subStyleCode),
+        a.displayOrder - b.displayOrder ||
+        a.subStyleCode.localeCompare(b.subStyleCode),
     );
 }
 
@@ -160,7 +169,9 @@ function isTypeDescendant(ancestor: string, candidate: string): boolean {
       return true;
     }
     visited.add(current);
-    current = clean(dictTypeStore.find((item) => item.styleCode === current)?.parentStyleCode);
+    current = clean(
+      dictTypeStore.find((item) => item.styleCode === current)?.parentStyleCode,
+    );
   }
   return false;
 }
@@ -170,10 +181,14 @@ function orderTypes(rows: SystemDictType[]): SystemDictType[] {
   const childrenOf = (parent: string) =>
     rows
       .filter((item) =>
-        codes.has(item.parentStyleCode) ? item.parentStyleCode === parent : parent === '0',
+        codes.has(item.parentStyleCode)
+          ? item.parentStyleCode === parent
+          : parent === '0',
       )
       .toSorted(
-        (a, b) => a.displayOrder - b.displayOrder || a.styleCode.localeCompare(b.styleCode),
+        (a, b) =>
+          a.displayOrder - b.displayOrder ||
+          a.styleCode.localeCompare(b.styleCode),
       );
 
   const result: SystemDictType[] = [];
@@ -202,7 +217,11 @@ function orderTypes(rows: SystemDictType[]): SystemDictType[] {
   return result;
 }
 
-function filterTypeTree(rows: SystemDictType[], styleCode?: string, styleName?: string) {
+function filterTypeTree(
+  rows: SystemDictType[],
+  styleCode?: string,
+  styleName?: string,
+) {
   const matches = rows.filter(
     (item) =>
       (!styleCode ||
@@ -229,9 +248,11 @@ function filterTypeTree(rows: SystemDictType[], styleCode?: string, styleName?: 
     }
 
     const stack = [match.styleCode];
-    while (stack.length) {
+    while (stack.length > 0) {
       const parent = stack.pop()!;
-      for (const child of rows.filter((item) => item.parentStyleCode === parent)) {
+      for (const child of rows.filter(
+        (item) => item.parentStyleCode === parent,
+      )) {
         if (!included.has(child.styleCode)) {
           included.add(child.styleCode);
           stack.push(child.styleCode);
@@ -275,10 +296,15 @@ function dataKey(code: string) {
   return `data:${code}`;
 }
 
-function toTypeNode(row: SystemDictType, includedCodes: Set<string>): DictTreeNode {
+function toTypeNode(
+  row: SystemDictType,
+  includedCodes: Set<string>,
+): DictTreeNode {
   const parent = row.parentStyleCode;
   const parentKey =
-    !parent || parent === '0' || !includedCodes.has(parent) ? '0' : typeKey(parent);
+    !parent || parent === '0' || !includedCodes.has(parent)
+      ? '0'
+      : typeKey(parent);
   return {
     createTime: row.createTime,
     createUserCode: row.createUserCode,
@@ -353,13 +379,17 @@ export function querySampleDictTree(
   }
   const dataByType = new Map<string, SystemDictData[]>();
   for (const item of filteredData) {
-    dataByType.set(item.styleCode, [...(dataByType.get(item.styleCode) ?? []), item]);
+    dataByType.set(item.styleCode, [
+      ...(dataByType.get(item.styleCode) ?? []),
+      item,
+    ]);
   }
 
   const sortTypes = (a: SystemDictType, b: SystemDictType) =>
     a.displayOrder - b.displayOrder || a.styleCode.localeCompare(b.styleCode);
   const sortData = (a: SystemDictData, b: SystemDictData) =>
-    a.displayOrder - b.displayOrder || a.subStyleCode.localeCompare(b.subStyleCode);
+    a.displayOrder - b.displayOrder ||
+    a.subStyleCode.localeCompare(b.subStyleCode);
 
   const result: DictTreeNode[] = [];
   const visited = new Set<string>();
@@ -371,7 +401,9 @@ export function querySampleDictTree(
       }
       visited.add(item.styleCode);
       result.push(toTypeNode(item, includedCodes));
-      for (const child of (dataByType.get(item.styleCode) ?? []).toSorted(sortData)) {
+      for (const child of (dataByType.get(item.styleCode) ?? []).toSorted(
+        sortData,
+      )) {
         result.push(toDataNode(child));
       }
       walk(item.styleCode);
@@ -410,7 +442,10 @@ export function createSampleDictType(data: DictTypeWrite): SystemDictType {
   }
 
   const siblings = siblingTypes(parentStyleCode).map((item) => item.styleCode);
-  const requested = data.displayOrder && data.displayOrder > 0 ? data.displayOrder : siblings.length + 1;
+  const requested =
+    data.displayOrder && data.displayOrder > 0
+      ? data.displayOrder
+      : siblings.length + 1;
   insertAt(siblings, requested - 1, styleCode);
   renumberTypes(parentStyleCode, siblings);
 
@@ -443,14 +478,21 @@ export function updateSampleDictType(
   if (newParent !== '0' && !typeExists(newParent)) {
     throw new Error(`Parent Style Code '${newParent}' does not exist.`);
   }
-  if (newParent !== current.parentStyleCode && isTypeDescendant(styleCode, newParent)) {
-    throw new Error('A dictionary type cannot be moved under itself or one of its descendants.');
+  if (
+    newParent !== current.parentStyleCode &&
+    isTypeDescendant(styleCode, newParent)
+  ) {
+    throw new Error(
+      'A dictionary type cannot be moved under itself or one of its descendants.',
+    );
   }
 
   const requested = data.displayOrder;
   const wantsSpecificOrder = requested !== undefined && requested > 0;
   if (newParent !== current.parentStyleCode || wantsSpecificOrder) {
-    const siblings = siblingTypes(newParent, styleCode).map((item) => item.styleCode);
+    const siblings = siblingTypes(newParent, styleCode).map(
+      (item) => item.styleCode,
+    );
     insertAt(
       siblings,
       wantsSpecificOrder ? requested! - 1 : siblings.length,
@@ -480,20 +522,32 @@ export function updateSampleDictType(
   return structuredClone(updated);
 }
 
-export function moveSampleDictType(data: SystemDictApi.DictTypeMove): SystemDictType[] {
-  const current = dictTypeStore.find((item) => item.styleCode === data.styleCode);
+export function moveSampleDictType(
+  data: SystemDictApi.DictTypeMove,
+): SystemDictType[] {
+  const current = dictTypeStore.find(
+    (item) => item.styleCode === data.styleCode,
+  );
   if (!current) {
     throw new Error(`Dictionary type '${data.styleCode}' does not exist.`);
   }
-  const parentStyleCode = clean(data.parentStyleCode) ?? current.parentStyleCode;
+  const parentStyleCode =
+    clean(data.parentStyleCode) ?? current.parentStyleCode;
   if (parentStyleCode !== '0' && !typeExists(parentStyleCode)) {
     throw new Error(`Parent Style Code '${parentStyleCode}' does not exist.`);
   }
-  if (parentStyleCode !== current.parentStyleCode && isTypeDescendant(current.styleCode, parentStyleCode)) {
-    throw new Error('A dictionary type cannot be moved under itself or one of its descendants.');
+  if (
+    parentStyleCode !== current.parentStyleCode &&
+    isTypeDescendant(current.styleCode, parentStyleCode)
+  ) {
+    throw new Error(
+      'A dictionary type cannot be moved under itself or one of its descendants.',
+    );
   }
 
-  const siblings = siblingTypes(parentStyleCode, current.styleCode).map((item) => item.styleCode);
+  const siblings = siblingTypes(parentStyleCode, current.styleCode).map(
+    (item) => item.styleCode,
+  );
   insertAt(siblings, data.targetIndex, current.styleCode);
   renumberTypes(parentStyleCode, siblings);
   if (parentStyleCode !== current.parentStyleCode) {
@@ -543,7 +597,9 @@ export function querySampleDictData(
     siblingData(styleCode).filter(
       (item) =>
         (!subStyleName ||
-          item.subStyleName.toLowerCase().includes(subStyleName.toLowerCase())) &&
+          item.subStyleName
+            .toLowerCase()
+            .includes(subStyleName.toLowerCase())) &&
         (!subStyleCode ||
           item.subStyleCode.toLowerCase().includes(subStyleCode.toLowerCase())),
     ),
@@ -554,7 +610,9 @@ export function createSampleDictData(data: DictDataWrite): SystemDictData {
   const styleCode = clean(data.styleCode);
   const subStyleCode = clean(data.subStyleCode);
   if (!styleCode || !subStyleCode || !clean(data.subStyleName)) {
-    throw new Error('Style Code, Sub Style Code and Sub Style Name are required.');
+    throw new Error(
+      'Style Code, Sub Style Code and Sub Style Name are required.',
+    );
   }
   if (!typeExists(styleCode)) {
     throw new Error(`Dictionary type '${styleCode}' does not exist.`);
@@ -564,7 +622,10 @@ export function createSampleDictData(data: DictDataWrite): SystemDictData {
   }
 
   const siblings = siblingData(styleCode).map((item) => item.subStyleCode);
-  const requested = data.displayOrder && data.displayOrder > 0 ? data.displayOrder : siblings.length + 1;
+  const requested =
+    data.displayOrder && data.displayOrder > 0
+      ? data.displayOrder
+      : siblings.length + 1;
   insertAt(siblings, requested - 1, subStyleCode);
   renumberData(styleCode, siblings);
 
@@ -588,14 +649,20 @@ export function updateSampleDictData(
   subStyleCode: string,
   data: Partial<DictDataWrite>,
 ): SystemDictData {
-  const index = dictDataStore.findIndex((item) => item.subStyleCode === subStyleCode);
+  const index = dictDataStore.findIndex(
+    (item) => item.subStyleCode === subStyleCode,
+  );
   const current = dictDataStore[index];
   if (!current) {
     throw new Error(`Dictionary data '${subStyleCode}' does not exist.`);
   }
 
   const requested = data.displayOrder;
-  if (requested !== undefined && requested > 0 && requested !== current.displayOrder) {
+  if (
+    requested !== undefined &&
+    requested > 0 &&
+    requested !== current.displayOrder
+  ) {
     const siblings = siblingData(current.styleCode, subStyleCode).map(
       (item) => item.subStyleCode,
     );
@@ -607,7 +674,9 @@ export function updateSampleDictData(
     ...current,
     ...data,
     displayOrder:
-      requested !== undefined && requested > 0 ? requested : current.displayOrder,
+      requested !== undefined && requested > 0
+        ? requested
+        : current.displayOrder,
     styleCode: current.styleCode,
     subStyleCode,
     subStyleNameExt:
@@ -619,8 +688,12 @@ export function updateSampleDictData(
   return structuredClone(dictDataStore[index]);
 }
 
-export function moveSampleDictData(data: SystemDictApi.DictDataMove): SystemDictData[] {
-  const current = dictDataStore.find((item) => item.subStyleCode === data.subStyleCode);
+export function moveSampleDictData(
+  data: SystemDictApi.DictDataMove,
+): SystemDictData[] {
+  const current = dictDataStore.find(
+    (item) => item.subStyleCode === data.subStyleCode,
+  );
   if (!current) {
     throw new Error(`Dictionary data '${data.subStyleCode}' does not exist.`);
   }
@@ -638,7 +711,9 @@ export function moveSampleDictData(data: SystemDictApi.DictDataMove): SystemDict
   if (targetStyleCode !== oldStyleCode) {
     renumberData(
       oldStyleCode,
-      siblingData(oldStyleCode, current.subStyleCode).map((item) => item.subStyleCode),
+      siblingData(oldStyleCode, current.subStyleCode).map(
+        (item) => item.subStyleCode,
+      ),
     );
     current.styleCode = targetStyleCode;
   }
@@ -647,7 +722,9 @@ export function moveSampleDictData(data: SystemDictApi.DictDataMove): SystemDict
 }
 
 export function deleteSampleDictData(subStyleCode: string): boolean {
-  const index = dictDataStore.findIndex((item) => item.subStyleCode === subStyleCode);
+  const index = dictDataStore.findIndex(
+    (item) => item.subStyleCode === subStyleCode,
+  );
   const current = dictDataStore[index];
   if (!current) {
     return false;
@@ -674,7 +751,10 @@ export function getSampleEnabledDictData(code: string) {
 }
 
 export function getSampleAllEnabledDicts() {
-  const result: Record<string, ReturnType<typeof getSampleEnabledDictData>> = {};
+  const result: Record<
+    string,
+    ReturnType<typeof getSampleEnabledDictData>
+  > = {};
   for (const type of dictTypeStore) {
     result[type.styleCode] = getSampleEnabledDictData(type.styleCode);
   }

@@ -37,3 +37,9 @@ const tabs = ref([
     </template>
   </Profile>
 </template>
+
+<style scoped>
+:deep([data-slot='card']) {
+  gap: 0 !important;
+}
+</style>

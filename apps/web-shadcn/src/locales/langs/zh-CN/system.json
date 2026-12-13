@@ -282,7 +282,9 @@
     "typeCatalog": "目录",
     "typeEmbedded": "内嵌",
     "typeLink": "外链",
-    "typeMenu": "菜单"
+    "typeMenu": "菜单",
+    "menuNameKey": "菜单名称Key",
+    "menuNameKeyHelp": "可选 i18n key（如 system.user.title）。填写后菜单标题优先按 key 翻译。"
   },
   "role": {
     "title": "角色管理",
@@ -384,7 +386,16 @@
     "keyRequired": "翻译键不能为空。",
     "valueSpecial": "文本不能包含 at 符号或竖线，花括号必须成对。",
     "resetHint": "选择“恢复默认”可隐藏此覆盖并回退到 JSON。",
-    "savedRefresh": "已保存。刷新页面后翻译生效。"
+    "savedRefresh": "已保存。刷新页面后翻译生效。",
+    "addKey": "新增 Key",
+    "deleteKey": "删除 Key",
+    "keyPlaceholder": "例如 page.custom.myTitle",
+    "modulePlaceholder": "例如 page",
+    "deleteKeyConfirm": "确认删除自定义 Key {0}？该 Key 的现有翻译将被停用。",
+    "systemKeyProtected": "系统/内置 Key 不能删除。",
+    "keyCreated": "Key 已创建。",
+    "keyDeleted": "Key 已删除。",
+    "keyExists": "该翻译 Key 已存在。"
   },
   "setting": {
     "title": "系统设置",
@@ -398,6 +409,7 @@
     "operation": "操作",
     "appTitle": "应用标题",
     "appLogo": "标识图片",
+    "appFavicon": "网站图标",
     "appLoginImage": "登录页图片",
     "appLoginTitle": "登录页标题",
     "appLoginDescription": "登录页说明",
@@ -413,7 +425,16 @@
     "imagePreview": "品牌图片预览",
     "groupBranding": "品牌",
     "groupLogin": "登录页",
-    "groupCopyright": "版权信息"
+    "groupCopyright": "版权信息",
+    "brandingDesc": "用于页头和浏览器标签的名称和图标。",
+    "appTitleDesc": "显示在浏览器标签和页头中。",
+    "appFaviconDesc": "浏览器标签页显示的小图标。",
+    "loginDesc": "登录页背景图片及其下方显示的文字。",
+    "appLoginTitleDesc": "可选。显示在登录页图片下方。",
+    "appLoginDescriptionDesc": "可选。显示在标题下方。",
+    "copyrightDesc": "登录页底部的版权行。",
+    "copyrightEnableDesc": "关闭以隐藏整个版权行。",
+    "copyrightIcpLinkDesc": "备案号指向的链接。可选。"
   },
   "log": {
     "title": "日志",

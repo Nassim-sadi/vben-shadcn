@@ -81,8 +81,7 @@ export function useColumns(
     },
     {
       field: 'createUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.createUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.createUserCode || '',
       title: $t('system.menu.createUser'),
       width: 140,
     },
@@ -93,8 +92,7 @@ export function useColumns(
     },
     {
       field: 'updateUserName',
-      formatter: ({ cellValue, row }) =>
-        cellValue || row.updateUserCode || '',
+      formatter: ({ cellValue, row }) => cellValue || row.updateUserCode || '',
       title: $t('system.menu.updateUser'),
       width: 140,
     },
