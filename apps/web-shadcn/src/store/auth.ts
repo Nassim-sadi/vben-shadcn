@@ -14,6 +14,7 @@ import { defineStore } from 'pinia';
 
 import {
   changePasswordApi,
+  changePasswordAnonymous as changePasswordAnonymousApi,
   getAccessCodesApi,
   getUserInfoApi,
   loginApi,
@@ -33,35 +34,15 @@ export const useAuthStore = defineStore('auth', () => {
    * @param params Login form data
    * @param onSuccess Callback function after success
    */
-  async function authLogin(
-    params: Recordable<any>,
-    onSuccess?: () => Promise<void> | void,
-  ) {
+  async function authLogin(params: Recordable<any>, onSuccess?: () => Promise<void> | void) {
     // Asynchronously process user login and get accessToken
     let userInfo: null | UserInfo = null;
     try {
       loginLoading.value = true;
-      const { accessToken, requiresPasswordChange } = await loginApi(params);
-
+      const { accessToken } = await loginApi(params);
       // If accessToken is successfully obtained
       if (accessToken) {
         accessStore.setAccessToken(accessToken);
-
-        // Login succeeded, but the user must choose a personal password first.
-        // The token is restricted to the change-password endpoint.
-        if (requiresPasswordChange) {
-          const username = String(params.username ?? '');
-          sessionStorage.setItem('pendingPasswordChangeUsername', username);
-          accessStore.setAccessCodes([]);
-          accessStore.setIsAccessChecked(false);
-          await router.push({
-            path: '/auth/change-password',
-            query: { username },
-            replace: true,
-          });
-          return { userInfo: null };
-        }
-
         // Get user info and store into accessStore
         const [fetchUserInfoResult, accessCodes] = await Promise.all([
           fetchUserInfo(),
@@ -77,9 +58,7 @@ export const useAuthStore = defineStore('auth', () => {
         } else {
           onSuccess
             ? await onSuccess?.()
-            : await router.push(
-                userInfo.homePath || preferences.app.defaultHomePath,
-              );
+            : await router.push(userInfo.homePath || preferences.app.defaultHomePath);
         }
 
         if (userInfo?.realName) {
@@ -88,6 +67,20 @@ export const useAuthStore = defineStore('auth', () => {
           });
         }
       }
+    } catch (error: any) {
+      // Login blocked because the user must change their default password first.
+      // No token is issued; redirect to the change-password screen.
+      if (error?.response?.data?.message === 'PASSWORD_CHANGE_REQUIRED') {
+        const username = String(params.username ?? '');
+        sessionStorage.setItem('pendingPasswordChangeUsername', username);
+        await router.push({
+          path: '/auth/change-password',
+          query: { username },
+          replace: true,
+        });
+        return { userInfo: null };
+      }
+      console.error('Login failed:', error);
     } finally {
       loginLoading.value = false;
     }
@@ -104,12 +97,22 @@ export const useAuthStore = defineStore('auth', () => {
     sessionStorage.removeItem('pendingPasswordChangeUsername');
     accessStore.setIsAccessChecked(false);
 
-    const [info, codes] = await Promise.all([
-      fetchUserInfo(),
-      getAccessCodesApi(),
-    ]);
+    const [info, codes] = await Promise.all([fetchUserInfo(), getAccessCodesApi()]);
     accessStore.setAccessCodes(codes);
     return info;
+  }
+
+  /** Changes a user's password anonymously (no JWT). Redirects to login after success. */
+  async function changePasswordAnonymous(params: {
+    userCode: string;
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }) {
+    await changePasswordAnonymousApi(params);
+    sessionStorage.removeItem('pendingPasswordChangeUsername');
+    toast.success($t('authentication.loginSuccessDesc'));
+    await router.push(LOGIN_PATH);
   }
 
   const isLoggingOut = ref(false); // Flag indicating logout is in progress, prevents /logout infinite loop.
@@ -139,9 +142,7 @@ export const useAuthStore = defineStore('auth', () => {
     await router.replace({
       path: LOGIN_PATH,
       query:
-        redirect && !alreadyOnLogin
-          ? { redirect: encodeURIComponent(currentRoute.fullPath) }
-          : {},
+        redirect && !alreadyOnLogin ? { redirect: encodeURIComponent(currentRoute.fullPath) } : {},
     });
   }
 
@@ -159,6 +160,7 @@ export const useAuthStore = defineStore('auth', () => {
     $reset,
     authLogin,
     changePassword,
+    changePasswordAnonymous,
     fetchUserInfo,
     loginLoading,
     logout,

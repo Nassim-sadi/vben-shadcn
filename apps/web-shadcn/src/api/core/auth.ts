@@ -56,6 +56,23 @@ export async function changePasswordApi(data: AuthApi.ChangePasswordParams) {
 }
 
 /**
+ * Change a user's password anonymously (no JWT required).
+ * Used when logging in with a default password: login returns no token,
+ * so the user must change their password before getting a normal token.
+ */
+export async function changePasswordAnonymous(data: {
+  userCode: string;
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  return requestClient.post<AuthApi.LoginResult>(
+    '/auth/change-password-anonymous',
+    data,
+  );
+}
+
+/**
  * Refresh accessToken
  */
 export async function refreshTokenApi() {

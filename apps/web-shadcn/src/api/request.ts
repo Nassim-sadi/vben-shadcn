@@ -114,6 +114,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // The error field returned by the current mock interface is error or message
       const responseData = error?.response?.data ?? {};
       const errorMessage = responseData?.error ?? responseData?.message ?? '';
+      // Suppress PASSWORD_CHANGE_REQUIRED: the auth store handles redirecting
+      // to the change-password screen; showing an error toast here would fire
+      // before the catch block can redirect (axios runs response interceptors
+      // in reverse order on rejection).
+      if (errorMessage === 'PASSWORD_CHANGE_REQUIRED') {
+        return;
+      }
       // If there is no error information, it will be prompted according to the status code
       toast.error(errorMessage || msg);
     }),

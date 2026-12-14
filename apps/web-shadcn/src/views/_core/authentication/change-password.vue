@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationLogin, z } from '@vben/common-ui';
 import { $t } from '@vben/locales';
-import { preferences } from '@vben/preferences';
+import { LOGIN_PATH } from '@vben/constants';
 
 import {
   hasLetter,
@@ -16,11 +16,13 @@ import {
   isDisallowedPassword,
   PASSWORD_POLICY,
 } from '#/constants/password-policy';
+import { useAccessStore } from '@vben/stores';
 import { useAuthStore } from '#/store';
 
 defineOptions({ name: 'ChangePassword' });
 
 const authStore = useAuthStore();
+const accessStore = useAccessStore();
 const route = useRoute();
 const router = useRouter();
 const loading = ref(false);
@@ -112,12 +114,21 @@ const formSchema = computed((): VbenFormSchema[] => [
 async function onSubmit(values: Recordable<any>) {
   loading.value = true;
   try {
-    const info = await authStore.changePassword({
-      confirmPassword: values.confirmPassword,
-      currentPassword: values.currentPassword,
-      newPassword: values.newPassword,
-    });
-    await router.push(info.homePath || preferences.app.defaultHomePath);
+    if (accessStore.accessToken) {
+      await authStore.changePassword({
+        confirmPassword: values.confirmPassword,
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+    } else {
+      await authStore.changePasswordAnonymous({
+        userCode: username.value,
+        confirmPassword: values.confirmPassword,
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+    }
+    await router.push(LOGIN_PATH);
   } catch (error) {
     console.error('Password change failed:', error);
   } finally {
