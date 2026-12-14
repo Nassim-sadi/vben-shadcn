@@ -153,19 +153,22 @@
   border-color: hsl(var(--brand-accent-dark));
 }
 
+/* Sort buttons match header text color (--vxe-ui-table-header-font-color) */
 .vxe-table .vxe-sort--asc-btn,
 .vxe-table .vxe-sort--desc-btn {
-  color: hsl(var(--muted-foreground));
+  color: var(--vxe-ui-table-header-font-color);
+  opacity: 0.6;
 }
 
 .vxe-table .vxe-sort--asc-btn:hover,
 .vxe-table .vxe-sort--desc-btn:hover {
-  color: hsl(var(--foreground));
+  opacity: 1;
 }
 
 .vxe-table .vxe-sort--asc-btn.sort--active,
 .vxe-table .vxe-sort--desc-btn.sort--active {
-  color: hsl(var(--primary));
+  opacity: 1;
+  color: var(--vxe-ui-table-header-font-color);
 }
 
 .vxe-buttons--wrapper:not(:empty),
