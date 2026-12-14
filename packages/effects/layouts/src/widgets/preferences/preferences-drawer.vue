@@ -391,7 +391,6 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
 <template>
   <div>
     <Drawer
-      :description="$t('preferences.subtitle')"
       :title="$t('preferences.title')"
       class="border-0! sm:max-w-sm"
     >
@@ -645,7 +644,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
         <VbenButton
           v-if="appEnableCopyPreferences"
           :disabled="!mergedDiffPreference"
-          class="mx-4 w-full"
+          class="mx-4 w-full whitespace-normal"
           size="sm"
           variant="default"
           @click="handleCopy"
@@ -655,7 +654,7 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
         </VbenButton>
         <VbenButton
           :disabled="!mergedDiffPreference"
-          class="mr-4 w-full"
+          class="mr-4 w-full whitespace-normal"
           size="sm"
           variant="ghost"
           @click="handleClearCache"
