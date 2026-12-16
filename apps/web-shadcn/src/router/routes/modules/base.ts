@@ -106,6 +106,7 @@ const routes: RouteRecordRaw[] = [
         name: 'BaseLineSite',
         meta: {
           icon: 'mdi:layers-outline',
+          fullPathKey: false,
           title: $t('system.base.lineSite.title'),
         },
         component: () => import('#/views/base/line-site/list.vue'),
@@ -115,6 +116,7 @@ const routes: RouteRecordRaw[] = [
         name: 'BaseLineSiteScanUser',
         meta: {
           icon: 'mdi:account-check-outline',
+          fullPathKey: false,
           title: $t('system.base.lineScanUser.title'),
         },
         component: () => import('#/views/base/line-site-scan-user/list.vue'),
@@ -124,6 +126,7 @@ const routes: RouteRecordRaw[] = [
         name: 'BaseModelSite',
         meta: {
           icon: 'mdi:sort-variant',
+          fullPathKey: false,
           title: $t('system.base.modelSite.title'),
         },
         component: () => import('#/views/base/model-site/list.vue'),
@@ -142,3 +145,5 @@ const routes: RouteRecordRaw[] = [
 ];
 
 export default routes;
+
+

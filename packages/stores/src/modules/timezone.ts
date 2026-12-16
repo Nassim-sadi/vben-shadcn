@@ -65,44 +65,28 @@ const useTimezoneStore = defineStore(
     const timezoneRef = ref(getCurrentTimezone());
 
     /**
-     * 初始化时区
-     * Initialize the timezone
+     * Initialize timezone locally (no remote fetch by default).
      */
-    async function initTimezone() {
-      const timezoneHandler = getTimezoneHandler();
-      const timezone = await timezoneHandler.getTimezone?.();
-      if (timezone) {
-        timezoneRef.value = timezone;
-      }
-      // 设置dayjs默认时区
+    function initTimezone() {
       setCurrentTimezone(unref(timezoneRef));
     }
 
     /**
-     * 设置时区
      * Set the timezone
-     * @param timezone 时区字符串
+     * @param timezone
      */
     async function setTimezone(timezone: string) {
       const timezoneHandler = getTimezoneHandler();
       await timezoneHandler.setTimezone?.(timezone);
       timezoneRef.value = timezone;
-      // 设置dayjs默认时区
       setCurrentTimezone(timezone);
     }
-
-    /**
-     * 获取时区选项
-     * Get the timezone options
-     */
     async function getTimezoneOptions() {
       const timezoneHandler = getTimezoneHandler();
       return (await timezoneHandler.getTimezoneOptions?.()) || [];
     }
 
-    initTimezone().catch((error) => {
-      console.error('Failed to initialize timezone during store setup:', error);
-    });
+    initTimezone();
 
     function $reset() {
       timezoneRef.value = getCurrentTimezone();

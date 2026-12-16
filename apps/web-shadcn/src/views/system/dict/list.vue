@@ -120,6 +120,8 @@ const dataColumnsFactory = () => useDataColumns(onDataActionClick);
 const [TypeGrid, typeGridApi] = useVbenVxeGrid({
   showSearchForm: false,
   formOptions: {
+    actionLayout: 'newLine',
+    actionPosition: 'right',
     commonConfig: {
       formItemClass: 'pb-1',
       labelWidth: 'auto',
@@ -127,7 +129,7 @@ const [TypeGrid, typeGridApi] = useVbenVxeGrid({
     },
     schema: useTypeTreeFormSchema(),
     showCollapseButton: false,
-    showDefaultActions: false,
+    showDefaultActions: true,
     submitOnChange: true,
     wrapperClass: 'grid-cols-1 gap-y-2',
   },
@@ -210,8 +212,8 @@ const [TypeGrid, typeGridApi] = useVbenVxeGrid({
 const [DataGrid, dataGridApi] = useVbenVxeGrid({
   separator: false,
   formOptions: {
-    actionLayout: 'inline',
-    actionPosition: 'left',
+    actionLayout: 'rowEnd',
+    actionPosition: 'right',
     commonConfig: {
       formItemClass: 'pb-1',
       labelWidth: 'auto',

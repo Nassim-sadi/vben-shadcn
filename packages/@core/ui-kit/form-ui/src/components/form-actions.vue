@@ -117,7 +117,10 @@ const actionWrapperClass = computed(() => {
       break;
     }
     default: {
-      // case 'right': 默认右对齐
+      // Push the action group to the far end of the row (works for flex/grid/inline layouts).
+      if (actionLayout !== 'newLine') {
+        cls.push('ml-auto');
+      }
       cls.push('justify-end');
       break;
     }

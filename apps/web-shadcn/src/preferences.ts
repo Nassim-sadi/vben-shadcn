@@ -19,6 +19,9 @@ export const overridesPreferences = defineOverridesPreferences({
     // Header Two Column
     layout: 'header-mixed-nav',
   },
+  widget: {
+    timezone: false,
+  },
   theme: {
     mode: 'light',
     builtinType: 'forest',

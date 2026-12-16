@@ -42,4 +42,16 @@ async function deleteBase(module: string, key: string) {
   );
 }
 
-export { createBase, deleteBase, getBaseList, updateBase };
+/** Generic move endpoint; renumbers the order column within a parent group. */
+async function moveBase(
+  module: string,
+  key: string,
+  targetIndex: number,
+) {
+  return requestClient.post<boolean>(`/base/${module}/move`, {
+    key,
+    targetIndex,
+  });
+}
+
+export { createBase, deleteBase, getBaseList, moveBase, updateBase };

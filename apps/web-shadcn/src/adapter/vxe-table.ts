@@ -530,19 +530,24 @@ export const useVbenVxeGrid = <
   let isResettingColumnWidths = false;
 
   if (options) {
-    if (options.showSearchForm === undefined) {
-      options.showSearchForm = !TABLE.DEFAULT_SEARCH_COLLAPSED;
+    const hasSearchForm = !!options.formOptions;
+    if (hasSearchForm) {
+      if (options.showSearchForm === undefined) {
+        options.showSearchForm = !TABLE.DEFAULT_SEARCH_COLLAPSED;
+      }
+      options.formOptions = {
+        actionLayout: 'rowEnd',
+        actionPosition: 'right',
+        collapsed: TABLE.DEFAULT_SEARCH_COLLAPSED,
+        showCollapseButton: TABLE.SHOW_COLLAPSE_BUTTON,
+        ...options.formOptions,
+      };
     }
-    options.formOptions = {
-      collapsed: TABLE.DEFAULT_SEARCH_COLLAPSED,
-      showCollapseButton: TABLE.SHOW_COLLAPSE_BUTTON,
-      ...options.formOptions,
-    };
     if (options.gridOptions) {
       const gridOptions = options.gridOptions;
       gridOptions.toolbarConfig = {
+        ...(hasSearchForm ? { search: TABLE.SHOW_SEARCH_ICON } : {}),
         ...gridOptions.toolbarConfig,
-        search: TABLE.SHOW_SEARCH_ICON,
       };
 
       if (Array.isArray(gridOptions.columns)) {
@@ -556,9 +561,15 @@ export const useVbenVxeGrid = <
       const defaultColumns = Array.isArray(options?.gridOptions?.columns)
         ? JSON.parse(JSON.stringify(options.gridOptions.columns))
         : undefined;
+      const prevEvents = (options.gridEvents ?? {}) as any;
       options.gridEvents = {
-        ...options.gridEvents,
-        resizableChange: columnWidths.handleResize,
+        ...prevEvents,
+        resizableChange: (params: any) => {
+          columnWidths.handleResize(params);
+          if (typeof prevEvents.resizableChange === 'function') {
+            prevEvents.resizableChange(params);
+          }
+        },
         toolbarToolClick: (params: any) => {
           if (params?.code === 'resetColumnWidth' && gridApiRef) {
             if (isResettingColumnWidths) return;
@@ -589,8 +600,9 @@ export const useVbenVxeGrid = <
               }
             })();
           }
-          const prev = (options?.gridEvents as any)?.toolbarToolClick;
-          if (typeof prev === 'function') prev(params);
+          if (typeof prevEvents.toolbarToolClick === 'function') {
+            prevEvents.toolbarToolClick(params);
+          }
         },
       };
     }

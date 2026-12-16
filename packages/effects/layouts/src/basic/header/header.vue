@@ -23,7 +23,6 @@ import {
   Notification,
   PreferencesButton,
   ThemeToggle,
-  TimezoneButton,
 } from '../../widgets';
 
 interface Props {
@@ -168,12 +167,6 @@ const rightSlots = computed(() => {
         preferences.widget.languageToggle &&
         preferences.widget.languageToggleButtonPosition === 'header',
       slotName: 'language-toggle',
-    },
-    timezone: {
-      visible:
-        preferences.widget.timezone &&
-        preferences.widget.timezoneButtonPosition === 'header',
-      slotName: 'timezone',
     },
     fullscreen: {
       visible:
@@ -350,9 +343,6 @@ function clearPreferencesAndLogout() {
             class="mr-1"
             :tooltip="$t('preferences.widget.fullscreen')"
           />
-        </template>
-        <template v-else-if="slot.name === 'timezone'">
-          <TimezoneButton class="mt-0.5 mr-1" />
         </template>
         <template v-else-if="slot.name === 'lock-screen-btn'">
           <VbenIconButton

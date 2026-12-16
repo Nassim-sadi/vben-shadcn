@@ -28,6 +28,7 @@ import { $t } from '@vben/locales';
 import { VbenCheckbox as Checkbox, Input, Switch } from '@vben-core/shadcn-ui';
 
 import {
+  AutoCompleteField,
   DatePickerField,
   DividerField,
   InputNumberField,
@@ -138,7 +139,7 @@ async function initComponentAdapter() {
       component: TreeSelectField,
       optionsPropName: 'treeData',
     }),
-    AutoComplete: withDefaultPlaceholder(Input, 'input'),
+    AutoComplete: withDefaultPlaceholder(AutoCompleteField, 'input'),
     Cascader: withDefaultPlaceholder(TreeSelectField, 'select'),
     Checkbox,
     CollapsibleParams: VbenCollapsibleParams,
@@ -175,3 +176,5 @@ async function initComponentAdapter() {
 }
 
 export { initComponentAdapter };
+
+

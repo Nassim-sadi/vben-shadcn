@@ -5,6 +5,8 @@ import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
+
 import { useVbenForm } from '#/adapter/form';
 import { createBase, updateBase } from '#/api';
 import { $t } from '#/locales';
@@ -26,6 +28,9 @@ const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto' },
   showDefaultActions: false,
 });
+
+const breakpoints = useBreakpoints(breakpointsTailwind);
+const isHorizontal = computed(() => breakpoints.greaterOrEqual('md').value);
 
 const [Modal, modalApi] = useVbenModal<ModalData | null>({
   async onConfirm() {
@@ -69,6 +74,19 @@ const [Modal, modalApi] = useVbenModal<ModalData | null>({
     }
 
     modalData.value = payload;
+
+    // Two-column layout for base modules with >10 form fields
+    const fieldCount = config.form().length;
+    const useTwoCol = fieldCount > 10;
+    formApi.setState({
+      wrapperClass: useTwoCol
+        ? 'grid-cols-2 gap-x-8'
+        : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
+      commonConfig: useTwoCol
+        ? { labelWidth: 110, formItemClass: 'col-span-2 md:col-span-1' }
+        : { labelWidth: 'auto' },
+    });
+
     const schema = config.form().map((item: any) => {
       if (payload.row && config.keyFields.includes(item.fieldName)) {
         return {
@@ -100,6 +118,6 @@ defineExpose({ modalApi });
 
 <template>
   <Modal :title="title">
-    <Form class="mx-4" />
+    <Form class="mx-4" :layout="isHorizontal ? 'horizontal' : 'vertical'" />
   </Modal>
 </template>
