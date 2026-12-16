@@ -49,7 +49,7 @@ export async function applyBrandingSettings() {
       settings[`app.copyright.${key}`]?.trim() ?? fallback;
     updatePreferences({
       copyright: {
-        companyName: copyright('companyName', 'Mes Manager'),
+        companyName: copyright('companyName', import.meta.env.VITE_APP_TITLE ?? ''),
         companySiteLink: copyright('companySiteLink', ''),
         date: copyright('date', '2026'),
         enable: copyright('enable', 'true').toLowerCase() === 'true',

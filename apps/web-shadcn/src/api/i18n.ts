@@ -1,4 +1,4 @@
-export const I18N_CACHE_KEY = 'mes-manager:i18n:v1';
+export const I18N_CACHE_KEY = `${import.meta.env.VITE_APP_NAMESPACE}:i18n:v1`;
 
 /** Built-in locale packs. The DB registry can add more at runtime. */
 export const I18N_LANGUAGES = ['en-US', 'zh-CN', 'zh-TW', 'fr-FR'] as const;
