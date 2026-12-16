@@ -78,6 +78,7 @@
       "userName": "User Name",
       "scanUserCode": "Scan User Code",
       "lineCode": "Line Code",
+      "lineName": "Line Name",
       "siteName": "Site Name",
       "formName": "Form Name",
       "section": "Section",
@@ -126,19 +127,23 @@
     },
     "lineSite": {
       "title": "Line Sites",
-      "name": "Line Site"
+      "name": "Line Site",
+      "manageSites": "Manage Sites"
     },
     "lineScanUser": {
       "title": "Line Scan Users",
-      "name": "Line Scan User"
+      "name": "Line Scan User",
+      "manageUsers": "Manage Users"
     },
     "modelSite": {
       "title": "Model Sites",
-      "name": "Model Site"
+      "name": "Model Site",
+      "manageSites": "Manage Sites"
     },
     "userWarehouse": {
       "title": "User Warehouses",
-      "name": "User Warehouse"
+      "name": "User Warehouse",
+      "manageUsers": "Manage Users"
     }
   },
   "user": {

@@ -257,6 +257,10 @@ function openAssignDialog(master: RecordType) {
   })();
 }
 
+function toggleSite(siteCode: string) {
+  siteCheckboxes.value[siteCode] = !siteCheckboxes.value[siteCode];
+}
+
 async function saveAssignments() {
   if (!selectedMaster.value) {
     return;
@@ -355,13 +359,16 @@ async function onSiteRowDragEnd() {
         <div
           v-for="site of allSites"
           :key="String(site.siteCode)"
-          class="hover:bg-muted/50 flex items-center justify-between rounded p-1"
+          class="hover:bg-muted/50 flex items-center justify-between rounded p-1 cursor-pointer"
+          :class="{ 'bg-muted': siteCheckboxes[String(site.siteCode)] === true }"
+          @click="toggleSite(String(site.siteCode))"
         >
           <span class="text-sm">
             {{ site.siteCode }} - {{ site.siteName }}
           </span>
           <Checkbox
             v-model="siteCheckboxes[String(site.siteCode)]"
+            @click.stop
           />
         </div>
       </div>

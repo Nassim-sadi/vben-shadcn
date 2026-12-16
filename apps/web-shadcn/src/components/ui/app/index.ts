@@ -1,4 +1,5 @@
 export { default as AlertConfirm } from './AlertConfirm.vue';
+export { default as AutoCompleteField } from './AutoCompleteField.vue';
 export { default as Card } from './Card.vue';
 export { default as DatePickerField } from './DatePickerField.vue';
 export { default as DividerField } from './DividerField.vue';

@@ -237,6 +237,10 @@ function openAssignDialog(master: RecordType) {
   })();
 }
 
+function toggleUser(scanUserCode: string) {
+  userCheckboxes.value[scanUserCode] = !userCheckboxes.value[scanUserCode];
+}
+
 async function saveAssignments() {
   if (!selectedMaster.value) {
     return;
@@ -302,13 +306,16 @@ function onMasterActionClick({ code, row }: any) {
         <div
           v-for="user of allUsers"
           :key="String(user.scanUserCode)"
-          class="hover:bg-muted/50 flex items-center justify-between rounded p-1"
+          class="hover:bg-muted/50 flex items-center justify-between rounded p-1 cursor-pointer"
+          :class="{ 'bg-muted': userCheckboxes[String(user.scanUserCode)] === true }"
+          @click="toggleUser(String(user.scanUserCode))"
         >
           <span class="text-sm">
             {{ user.scanUserCode }} - {{ user.userName }}
           </span>
           <Checkbox
             v-model="userCheckboxes[String(user.scanUserCode)]"
+            @click.stop
           />
         </div>
       </div>

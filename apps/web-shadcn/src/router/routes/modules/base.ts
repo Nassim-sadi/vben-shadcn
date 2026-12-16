@@ -135,6 +135,7 @@ const routes: RouteRecordRaw[] = [
         path: 'user-warehouse',
         name: 'BaseUserWareHouseRelation',
         meta: {
+          fullPathKey: false,
           icon: 'mdi:account-multiple-outline',
           title: $t('system.base.userWarehouse.title'),
         },

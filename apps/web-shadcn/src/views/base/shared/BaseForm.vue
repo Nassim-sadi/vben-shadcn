@@ -81,10 +81,10 @@ const [Modal, modalApi] = useVbenModal<ModalData | null>({
     formApi.setState({
       wrapperClass: useTwoCol
         ? 'grid-cols-2 gap-x-8'
-        : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
+        : 'grid-cols-1',
       commonConfig: useTwoCol
-        ? { labelWidth: 110, formItemClass: 'col-span-2 md:col-span-1' }
-        : { labelWidth: 'auto' },
+        ? { labelWidth: 110, labelClass: 'justify-start', formItemClass: 'col-span-2 md:col-span-1' }
+        : { labelWidth: 'auto', formItemClass: 'col-span-1' },
     });
 
     const schema = config.form().map((item: any) => {
@@ -117,7 +117,7 @@ defineExpose({ modalApi });
 </script>
 
 <template>
-  <Modal :title="title">
+  <Modal :title="title" class="w-full max-w-[900px]">
     <Form class="mx-4" :layout="isHorizontal ? 'horizontal' : 'vertical'" />
   </Modal>
 </template>

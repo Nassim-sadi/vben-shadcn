@@ -543,6 +543,22 @@ async function handleExport() {
             </Button>
             <SortDropdown :grid-api="gridApi" />
           </template>
+          <template #avatar="{ row }">
+            <img
+              v-if="row.photoPath"
+              :src="row.photoPath"
+              :alt="row.name"
+              class="size-8 rounded-full object-cover border border-border"
+            />
+            <span v-else class="size-8 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">
+              {{
+                (row.name ?? row.userCode ?? 'U')
+                  .toString()
+                  .charAt(0)
+                  .toUpperCase()
+              }}
+            </span>
+          </template>
           <template #action="{ row }">
             <VbenTableAction
               :actions="[

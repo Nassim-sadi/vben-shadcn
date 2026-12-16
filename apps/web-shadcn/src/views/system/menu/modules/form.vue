@@ -357,11 +357,13 @@ const isHorizontal = computed(() => breakpoints.greaterOrEqual('md').value);
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     colon: true,
+    labelWidth: 110,
+    labelClass: 'justify-start',
     formItemClass: 'col-span-2 md:col-span-1',
   },
   schema,
   showDefaultActions: false,
-  wrapperClass: 'grid-cols-2 gap-x-4',
+  wrapperClass: 'grid-cols-2 gap-x-8',
 });
 const [Modal, modalApi] = useVbenModal<MenuModalData>({
   onConfirm: onSubmit,

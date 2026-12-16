@@ -78,6 +78,7 @@
       "userName": "使用者名稱",
       "scanUserCode": "掃描使用者",
       "lineCode": "產線編碼",
+      "lineName": "產線名稱",
       "siteName": "工作站名稱",
       "formName": "表單名稱",
       "section": "工段",
@@ -126,19 +127,23 @@
     },
     "lineSite": {
       "title": "產線工作站",
-      "name": "產線工作站"
+      "name": "產線工作站",
+      "manageSites": "管理工位"
     },
     "lineScanUser": {
       "title": "掃描使用者",
-      "name": "掃描使用者"
+      "name": "掃描使用者",
+      "manageUsers": "管理用戶"
     },
     "modelSite": {
       "title": "機型工作站",
-      "name": "機型工作站"
+      "name": "機型工作站",
+      "manageSites": "管理工位"
     },
     "userWarehouse": {
       "title": "使用者倉庫",
-      "name": "使用者倉庫"
+      "name": "使用者倉庫",
+      "manageUsers": "管理使用者"
     }
   },
   "user": {

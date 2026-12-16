@@ -52,14 +52,6 @@ export function useFormSchema(): VbenFormSchema[] {
       label: $t('system.user.mobile'),
     },
     {
-      component: 'Input',
-      componentProps: {
-        maxLength: 20,
-      },
-      fieldName: 'photoPath',
-      label: $t('system.user.photoPath'),
-    },
-    {
       component: 'RadioGroup',
       componentProps: () => ({
         buttonStyle: 'solid',
@@ -187,6 +179,14 @@ export function useColumns(
 ): VxeTableGridColumns {
   return [
     {
+      field: 'avatar',
+      align: 'center',
+      fixed: 'left',
+      minWidth: 56,
+      title: $t('system.user.avatar'),
+      slots: { default: 'avatar' },
+    },
+    {
       field: 'userCode',
       minWidth: 140,
       sortable: true,
@@ -238,11 +238,6 @@ export function useColumns(
       title: $t('system.user.state'),
       width: 100,
       sortable: true,
-    },
-    {
-      field: 'photoPath',
-      minWidth: 160,
-      title: $t('system.user.photoPath'),
     },
     {
       field: 'remark',
