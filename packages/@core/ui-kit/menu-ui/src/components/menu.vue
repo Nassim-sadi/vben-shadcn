@@ -483,14 +483,14 @@ $namespace: vben;
     --menu-item-color: hsl(var(--accent-foreground));
     --menu-item-background-color: var(--menu-background-color);
     --menu-item-hover-color: var(--menu-item-color);
-    --menu-item-hover-background-color: hsl(var(--accent));
-    --menu-item-active-color: hsl(var(--brand-accent-foreground));
-    --menu-item-active-background-color: hsl(var(--brand-accent) / 15%);
+    --menu-item-hover-background-color: hsl(var(--accent) / 55%);
+    --menu-item-active-color: hsl(var(--brand-accent));
+    --menu-item-active-background-color: hsl(var(--brand-accent) / 10%);
     --menu-submenu-background-color: var(--menu-background-color);
     --menu-submenu-hover-color: hsl(var(--brand-accent));
-    --menu-submenu-hover-background-color: hsl(var(--accent));
-    --menu-submenu-active-color: hsl(var(--brand-accent-foreground));
-    --menu-submenu-active-background-color: hsl(var(--brand-accent) / 15%);
+    --menu-submenu-hover-background-color: hsl(var(--accent) / 55%);
+    --menu-submenu-active-color: hsl(var(--brand-accent));
+    --menu-submenu-active-background-color: hsl(var(--brand-accent) / 10%);
   }
 
   &.is-rounded {
@@ -538,14 +538,14 @@ $namespace: vben;
       --menu-item-color: hsl(var(--accent-foreground));
       --menu-item-background-color: var(--menu-background-color);
       --menu-item-hover-color: var(--menu-item-color);
-      --menu-item-hover-background-color: hsl(var(--accent));
-      --menu-item-active-color: hsl(var(--brand-accent-foreground));
-      --menu-item-active-background-color: hsl(var(--brand-accent) / 15%);
+      --menu-item-hover-background-color: hsl(var(--accent) / 55%);
+      --menu-item-active-color: hsl(var(--brand-accent));
+      --menu-item-active-background-color: hsl(var(--brand-accent) / 10%);
       --menu-submenu-background-color: var(--menu-background-color);
       --menu-submenu-hover-color: hsl(var(--brand-accent));
-      --menu-submenu-hover-background-color: hsl(var(--accent));
+      --menu-submenu-hover-background-color: hsl(var(--accent) / 55%);
       --menu-submenu-active-color: hsl(var(--brand-accent));
-      --menu-submenu-active-background-color: hsl(var(--brand-accent) / 15%);
+      --menu-submenu-active-background-color: hsl(var(--brand-accent) / 10%);
     }
   }
 }

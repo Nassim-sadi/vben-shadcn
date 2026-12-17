@@ -170,23 +170,39 @@ function flagColumn(field: string, key: string) {
 }
 
 function auditColumns(): any[] {
+  const muted = 'text-muted-foreground';
+  const fallback = (value?: any, alt?: any) => value || alt || '-';
   return [
     {
+      className: muted,
       field: 'createUserName',
       formatter: ({ cellValue, row }: { cellValue?: any; row?: RecordType }) =>
-        cellValue || row?.createUserCode || '',
+        fallback(cellValue, row?.createUserCode),
       title: label('createUser'),
       width: 140,
     },
-    { field: 'createTime', title: label('createTime'), width: 170 },
     {
+      className: muted,
+      field: 'createTime',
+      formatter: ({ cellValue }: { cellValue?: any }) => fallback(cellValue),
+      title: label('createTime'),
+      width: 170,
+    },
+    {
+      className: muted,
       field: 'updateUserName',
       formatter: ({ cellValue, row }: { cellValue?: any; row?: RecordType }) =>
-        cellValue || row?.updateUserCode || '',
+        fallback(cellValue, row?.updateUserCode),
       title: label('updateUser'),
       width: 140,
     },
-    { field: 'updateTime', title: label('updateTime'), width: 170 },
+    {
+      className: muted,
+      field: 'updateTime',
+      formatter: ({ cellValue }: { cellValue?: any }) => fallback(cellValue),
+      title: label('updateTime'),
+      width: 170,
+    },
   ];
 }
 

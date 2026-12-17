@@ -31,6 +31,13 @@ function menuIcon(menu: MenuRecordRaw) {
     ? menu.activeIcon || menu.icon
     : menu.icon;
 }
+
+function menuTitle(menu: MenuRecordRaw) {
+  // Mixed-nav root menus are rendered as compact tiles (icon + short label),
+  // so prefer an explicit short label over the translated full title.
+  const meta = ((menu as any).meta ?? {}) as Record<string, unknown>;
+  return (typeof meta.shortTitle === 'string' && meta.shortTitle) || menu.name;
+}
 </script>
 
 <template>
@@ -52,7 +59,7 @@ function menuIcon(menu: MenuRecordRaw) {
       >
         <VbenIcon :class="e('icon')" :icon="menuIcon(menu)" fallback />
 
-        <span :class="e('name')" class="truncate"> {{ menu.name }}</span>
+        <span :class="e('name')" class="truncate" :title="menu.name"> {{ menuTitle(menu) }}</span>
       </li>
     </template>
   </ul>
@@ -64,7 +71,7 @@ function menuIcon(menu: MenuRecordRaw) {
   --menu-item-margin-y: 4px;
   --menu-item-margin-x: 0px;
   --menu-item-padding-y: 9px;
-  --menu-item-padding-x: 0px;
+  --menu-item-padding-x: 10px;
   --menu-item-radius: 0px;
 
   height: calc(100% - 4px);
@@ -96,6 +103,11 @@ function menuIcon(menu: MenuRecordRaw) {
   color: hsl(var(--brand-accent-foreground));
 }
 
+.vben-normal-menu.is-collapse .vben-normal-menu__item {
+  justify-content: center;
+  gap: 0;
+}
+
 .vben-normal-menu.is-collapse .vben-normal-menu__name {
   width: 0;
   height: 0;
@@ -111,16 +123,14 @@ function menuIcon(menu: MenuRecordRaw) {
 .vben-normal-menu__item {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 10px;
 
-  /* max-width: 64px; */
-
-  /* max-height: 64px; */
   padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
   margin: var(--menu-item-margin-y) var(--menu-item-margin-x);
-  color: hsl(var(--foreground) / 90%);
+  color: hsl(var(--foreground) / 78%);
   cursor: pointer;
   border-radius: var(--menu-item-radius);
   transition:
@@ -142,29 +152,31 @@ function menuIcon(menu: MenuRecordRaw) {
 
 .vben-normal-menu__item:not(.is-active):hover {
   background-color: hsl(var(--brand-accent-hover));
-  color: hsl(var(--brand-accent-foreground));
+  color: hsl(var(--foreground));
 }
 
 .vben-normal-menu__item:hover .vben-normal-menu__icon {
-  transform: scale(1.2);
+  transform: scale(1.05);
 }
 
 .vben-normal-menu__icon {
   @apply max-h-5;
 
-  font-size: calc(var(--font-size-base, 16px) * 1.25);
+  flex-shrink: 0;
+  font-size: calc(var(--font-size-base, 16px) * 1.1);
   transition: all 0.25s ease;
 }
 
 .vben-normal-menu__name {
-  @apply mt-2;
-
-  width: 100%;
-  margin-bottom: 0;
-  font-size: calc(var(--font-size-base, 16px) * 0.75);
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  flex: 1;
+  font-size: calc(var(--font-size-base, 16px) * 0.82);
   font-weight: 400;
   line-height: 1.4;
-  text-align: center;
+  text-align: left;
+  white-space: nowrap;
   transition: all 0.25s ease;
 }
 </style>

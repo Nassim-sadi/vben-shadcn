@@ -42,7 +42,7 @@ setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
     vxeUI.setConfig({
       grid: {
-        align: 'center',
+        align: 'left',
         border: false,
         columnConfig: {
           resizable: true,
@@ -306,15 +306,10 @@ setupVbenVxeTable({
               'aria-label': iconOnly ? tooltip : undefined,
               class: [
                 iconOnly ? 'px-1' : undefined,
-                opt.danger
-                  ? 'text-destructive hover:text-destructive hover:bg-destructive/10'
-                  : undefined,
-                opt.iconColor === 'orange'
-                  ? 'text-orange-500 hover:bg-orange-100'
-                  : undefined,
-                opt.iconColor === 'red'
-                  ? 'text-red-500 hover:bg-red-100'
-                  : undefined,
+                'text-muted-foreground transition-colors',
+                opt.danger || opt.code === 'delete' || opt.iconColor === 'red'
+                  ? 'hover:text-destructive hover:bg-destructive/10'
+                  : 'hover:text-primary hover:bg-primary/10',
               ],
               size: iconOnly ? 'icon' : (defaultProps.size as any),
               title: iconOnly ? tooltip : undefined,
@@ -550,10 +545,33 @@ export const useVbenVxeGrid = <
         ...gridOptions.toolbarConfig,
       };
 
+      const normalizeEmptyCells = (cols: Array<any>): Array<any> =>
+        cols.map((col) => {
+          if (Array.isArray(col?.children)) {
+            return { ...col, children: normalizeEmptyCells(col.children) };
+          }
+          if (
+            !col ||
+            col.type ||
+            col.cellRender ||
+            col.slots ||
+            col.formatter ||
+            col.field === undefined
+          ) {
+            return col;
+          }
+          return {
+            ...col,
+            formatter: ({ cellValue }: { cellValue: unknown }) =>
+              cellValue === null || cellValue === undefined || cellValue === ''
+                ? '-'
+                : (cellValue as any),
+          };
+        });
+
       if (Array.isArray(gridOptions.columns)) {
-        const persisted = columnWidths.applySavedWidths(
-          gridOptions.columns as any,
-        );
+        const normalized = normalizeEmptyCells(gridOptions.columns as any);
+        const persisted = columnWidths.applySavedWidths(normalized);
         finalColumns = persisted;
         (gridOptions as any).columns = persisted;
       }

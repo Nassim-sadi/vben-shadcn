@@ -33,24 +33,20 @@
   --vxe-ui-loading-background-color: hsl(var(--overlay-content));
 
   /* table */
-  --vxe-ui-table-header-background-color: hsl(var(--primary));
-  --vxe-ui-table-header-font-color: hsl(var(--primary-foreground));
+  --vxe-ui-table-header-background-color: hsl(214 32% 96%);
+  --vxe-ui-table-header-font-color: hsl(220 10% 40%);
   --vxe-ui-table-column-icon-border-color: hsl(var(--muted-foreground));
   --vxe-ui-table-column-icon-border-hover-color: hsl(var(--foreground));
   --vxe-ui-table-border-color: hsl(var(--border));
-  --vxe-ui-table-row-hover-background-color: hsl(var(--accent-hover));
+  --vxe-ui-table-row-hover-background-color: hsl(214 40% 97%);
   --vxe-ui-table-row-striped-background-color: hsl(var(--accent) / 60%);
   --vxe-ui-table-row-hover-striped-background-color: hsl(var(--accent));
-  --vxe-ui-table-row-radio-checked-background-color: hsl(var(--accent));
-  --vxe-ui-table-row-hover-radio-checked-background-color: hsl(
-    var(--accent-hover)
-  );
-  --vxe-ui-table-row-checkbox-checked-background-color: hsl(var(--accent));
-  --vxe-ui-table-row-hover-checkbox-checked-background-color: hsl(
-    var(--accent-hover)
-  );
-  --vxe-ui-table-row-current-background-color: hsl(var(--accent));
-  --vxe-ui-table-row-hover-current-background-color: hsl(var(--accent-hover));
+  --vxe-ui-table-row-radio-checked-background-color: hsl(214 60% 96%);
+  --vxe-ui-table-row-hover-radio-checked-background-color: hsl(214 60% 94%);
+  --vxe-ui-table-row-checkbox-checked-background-color: hsl(214 60% 96%);
+  --vxe-ui-table-row-hover-checkbox-checked-background-color: hsl(214 60% 94%);
+  --vxe-ui-table-row-current-background-color: hsl(214 60% 96%);
+  --vxe-ui-table-row-hover-current-background-color: hsl(214 60% 94%);
   --vxe-ui-font-primary-tinge-color: hsl(var(--primary));
   --vxe-ui-font-primary-lighten-color: hsl(var(--primary) / 60%);
   --vxe-ui-font-primary-darken-color: hsl(var(--primary));
@@ -138,6 +134,19 @@
 
 .vxe-table .vxe-body--row.row--current > .vxe-body--column:first-child {
   box-shadow: inset 3px 0 0 hsl(var(--brand-accent));
+}
+
+/* Calm header: no vertical divider lines, subtle bottom separation */
+.vxe-table--header-wrapper .vxe-header--column {
+  background-image: none !important;
+}
+
+.vxe-table--header-wrapper .vxe-header--column:not(.col--last) {
+  border-right-color: transparent !important;
+}
+
+.vxe-table--header-wrapper .vxe-header--row .vxe-header--column {
+  border-bottom: 1px solid hsl(var(--border));
 }
 
 .vxe-toolbar .vxe-custom--wrapper > .vxe-button,

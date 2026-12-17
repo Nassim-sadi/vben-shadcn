@@ -119,7 +119,7 @@ function useExtraMenu(useRootMenus?: ComputedRef<MenuRecordRaw[]>) {
     if (!preferences.sidebar.expandOnHover) {
       const { findMenu } = findRootMenuByPath(menus.value, menu.path);
       extraMenus.value = findMenu?.children ?? [];
-      extraActiveMenu.value = menu.parents?.[parentLevel.value] ?? menu.path;
+      // Do not mutate extraActiveMenu on hover; active reflects the current route/selection.
       sidebarExtraVisible.value = extraMenus.value.length > 0;
     }
   };

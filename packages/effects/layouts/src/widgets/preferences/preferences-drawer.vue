@@ -67,9 +67,6 @@ const message = globalShareState.getMessage();
 const appLocale = defineModel<SupportedLanguagesType | undefined>('appLocale', {
   default: undefined,
 });
-const appTimezone = defineModel<string | undefined>('appTimezone', {
-  default: undefined,
-});
 const appDynamicTitle = defineModel<boolean>('appDynamicTitle');
 const appLayout = defineModel<LayoutType | undefined>('appLayout', {
   default: undefined,
@@ -262,10 +259,6 @@ const widgetRefreshButtonPosition = defineModel<string | undefined>(
   'widgetRefreshButtonPosition',
   { default: undefined },
 );
-const widgetTimezoneButtonPosition = defineModel<string | undefined>(
-  'widgetTimezoneButtonPosition',
-  { default: undefined },
-);
 
 const {
   customPreferences,
@@ -445,7 +438,6 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                 v-model:app-enable-check-updates="appEnableCheckUpdates"
                 v-model:app-enable-copy-preferences="appEnableCopyPreferences"
                 v-model:app-locale="appLocale"
-                v-model:app-timezone="appTimezone"
                 v-model:app-watermark="appWatermark"
                 v-model:app-watermark-content="appWatermarkContent"
               />
@@ -589,9 +581,6 @@ function handleCustomPreferencesUpdate(updates: CustomPreferencesRecord) {
                 "
                 v-model:widget-theme-toggle-button-position="
                   widgetThemeToggleButtonPosition
-                "
-                v-model:widget-timezone-button-position="
-                  widgetTimezoneButtonPosition
                 "
               />
             </Block>

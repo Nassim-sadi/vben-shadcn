@@ -45,10 +45,6 @@ const widgetRefreshButtonPosition = defineModel<string | undefined>(
   'widgetRefreshButtonPosition',
   { default: undefined },
 );
-const widgetTimezoneButtonPosition = defineModel<string | undefined>(
-  'widgetTimezoneButtonPosition',
-  { default: undefined },
-);
 const appPreferencesButtonPosition = defineModel<
   PreferencesButtonPositionType | undefined
 >('appPreferencesButtonPosition', { default: undefined });
@@ -101,7 +97,6 @@ const positionMap: Record<string, string> = {
   preferences: 'appPreferencesButtonPosition',
   themeToggle: 'widgetThemeToggleButtonPosition',
   languageToggle: 'widgetLanguageToggleButtonPosition',
-  timezone: 'widgetTimezoneButtonPosition',
   fullscreen: 'widgetFullscreenButtonPosition',
   refresh: 'widgetRefreshButtonPosition',
   notification: 'widgetNotificationButtonPosition',
@@ -114,7 +109,6 @@ const labelMap: Record<string, string> = {
   preferences: 'preferences.title',
   themeToggle: 'preferences.widget.themeToggle',
   languageToggle: 'preferences.widget.languageToggle',
-  timezone: 'preferences.widget.timezone',
   fullscreen: 'preferences.widget.fullscreen',
   refresh: 'preferences.widget.refresh',
   notification: 'preferences.widget.notification',
@@ -146,7 +140,6 @@ function getPosition(
     widgetLockScreenButtonPosition,
     widgetLogoutButtonPosition,
     widgetRefreshButtonPosition,
-    widgetTimezoneButtonPosition,
     appPreferencesButtonPosition,
   };
   return modelMap[modelName]?.value ?? 'none';
@@ -171,7 +164,6 @@ function handleUpdatePosition(
     widgetLockScreenButtonPosition,
     widgetLogoutButtonPosition,
     widgetRefreshButtonPosition,
-    widgetTimezoneButtonPosition,
     appPreferencesButtonPosition,
   };
   modelMap[modelName].value = position;

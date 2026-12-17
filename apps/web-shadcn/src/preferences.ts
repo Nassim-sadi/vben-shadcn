@@ -19,13 +19,18 @@ export const overridesPreferences = defineOverridesPreferences({
     // Header Two Column
     layout: 'header-mixed-nav',
   },
+  sidebar: {
+    // Wider to fit icon + label inline (mixed-nav root menu).
+    mixedWidth: 140,
+  },
   widget: {
     timezone: false,
   },
   theme: {
     mode: 'light',
-    builtinType: 'forest',
-    semiDarkHeader: true,
+    builtinType: 'default',
+    colorPrimary: 'hsl(212 100% 45%)',
+    semiDarkHeader: false,
     semiDarkSidebar: true,
     semiDarkSidebarSub: false,
   },
