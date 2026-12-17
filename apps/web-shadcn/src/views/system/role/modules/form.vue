@@ -68,7 +68,7 @@ const getModalTitle = computed(() => {
 });
 </script>
 <template>
-  <Modal :title="getModalTitle">
+  <Modal :title="getModalTitle" class="w-full max-w-[560px]">
     <Form />
   </Modal>
 </template>

@@ -23,6 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const modalData = ref<ModalData>();
+const modalClass = ref('w-full max-w-[560px]');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto' },
@@ -75,13 +76,19 @@ const [Modal, modalApi] = useVbenModal<ModalData | null>({
 
     modalData.value = payload;
 
-    // Two-column layout for base modules with >10 form fields
+    // Layout: per-module override, else tiered by field count.
+    // <=4: narrow 1-col; 5-10: medium 1-col; >10: wide 2-col.
     const fieldCount = config.form().length;
-    const useTwoCol = fieldCount > 10;
+    const useTwoCol = (config.formColumns ?? (fieldCount > 10 ? 2 : 1)) === 2;
+    const defaultModalClass =
+      fieldCount > 10
+        ? 'w-full max-w-[900px]'
+        : fieldCount <= 4
+          ? 'w-full max-w-[480px]'
+          : 'w-full max-w-[560px]';
+    modalClass.value = config.formClass ?? defaultModalClass;
     formApi.setState({
-      wrapperClass: useTwoCol
-        ? 'grid-cols-2 gap-x-8'
-        : 'grid-cols-1',
+      wrapperClass: useTwoCol ? 'grid-cols-2 gap-x-8' : 'grid-cols-1',
       commonConfig: useTwoCol
         ? { labelWidth: 110, labelClass: 'justify-start', formItemClass: 'col-span-2 md:col-span-1' }
         : { labelWidth: 'auto', formItemClass: 'col-span-1' },
@@ -117,7 +124,7 @@ defineExpose({ modalApi });
 </script>
 
 <template>
-  <Modal :title="title" class="w-full max-w-[900px]">
+  <Modal :title="title" :class="modalClass">
     <Form class="mx-4" :layout="isHorizontal ? 'horizontal' : 'vertical'" />
   </Modal>
 </template>

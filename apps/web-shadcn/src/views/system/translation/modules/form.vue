@@ -81,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :confirm-loading="saving" :title="$t('system.translation.addKey')">
+  <Modal class="w-full max-w-[480px]" :confirm-loading="saving" :title="$t('system.translation.addKey')">
     <Form />
   </Modal>
 </template>

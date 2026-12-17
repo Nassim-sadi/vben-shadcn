@@ -16,6 +16,10 @@ export interface BaseModuleConfig {
   nameKey: string;
   nameField: string;
   keyFields: string[];
+  /** Modal width class for create/edit form. Defaults by field count (<=4: 480px, 5-10: 560px, >10: 900px). */
+  formClass?: string;
+  /** Form column count. Defaults by field count (<=10: 1, >10: 2). */
+  formColumns?: 1 | 2;
   search: () => VbenFormSchema[];
   form: () => VbenFormSchema[];
   columns: (

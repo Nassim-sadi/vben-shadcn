@@ -5,7 +5,8 @@ import type { SystemUserApi } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
-import { useVbenModal, VbenDescriptions } from '@vben/common-ui';
+import { useVbenModal, VbenAvatar, VbenDescriptions } from '@vben/common-ui';
+import { preferences } from '@vben/preferences';
 
 import { $t } from '#/locales';
 
@@ -29,6 +30,13 @@ defineExpose({ modalApi });
 </script>
 <template>
   <Modal :footer="false" :title="$t('common.detail')" class="w-full max-w-125">
+    <div class="mx-4 mb-4 flex items-center gap-4">
+      <VbenAvatar
+        :src="detailData?.photoPath || preferences.app.defaultAvatar"
+        class="size-16"
+      />
+      <div class="text-sm font-medium">{{ detailData?.name }}</div>
+    </div>
     <VbenDescriptions bordered :column="1" :items="items" />
   </Modal>
 </template>

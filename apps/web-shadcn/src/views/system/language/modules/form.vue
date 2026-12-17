@@ -85,6 +85,7 @@ defineExpose({ modalApi });
 
 <template>
   <Modal
+    class="w-full max-w-[560px]"
     :title="
       isEdit
         ? $t('ui.actionTitle.edit', [$t('system.language.name')])

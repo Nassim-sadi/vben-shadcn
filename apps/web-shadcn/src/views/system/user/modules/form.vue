@@ -146,8 +146,8 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <Modal :title="getModalTitle">
-    <div class="mb-4 flex items-center gap-4">
+  <Modal :title="getModalTitle" class="w-full max-w-[560px]">
+    <div class="mx-4 mb-4 flex items-center gap-4">
       <VbenAvatar
         :src="avatarPreview || preferences.app.defaultAvatar"
         class="size-16"
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-    <Form>
+    <Form class="mx-4">
       <template #permissions="slotProps">
         <Spin :spinning="loadingPermissions" class="w-full">
           <Tree

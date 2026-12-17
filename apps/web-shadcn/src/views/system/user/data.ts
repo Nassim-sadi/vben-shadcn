@@ -141,7 +141,6 @@ export function useDescriptionItems(
       content: row?.roleName || row?.roleCode,
     },
     { label: $t('system.user.mobile'), content: row?.mobile },
-    { label: $t('system.user.photoPath'), content: row?.photoPath },
     {
       label: $t('system.user.gender'),
       content:

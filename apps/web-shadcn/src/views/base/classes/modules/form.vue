@@ -68,7 +68,7 @@ defineExpose({ modalApi });
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="getTitle" class="w-full max-w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

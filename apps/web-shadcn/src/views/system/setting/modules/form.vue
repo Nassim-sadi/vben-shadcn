@@ -89,7 +89,7 @@ defineExpose({ modalApi });
 </script>
 
 <template>
-  <Modal :title="$t('ui.actionTitle.edit', [$t('system.setting.name')])">
+  <Modal class="w-full max-w-[480px]" :title="$t('ui.actionTitle.edit', [$t('system.setting.name')])">
     <Form class="mx-4" />
     <div v-if="isImageSetting" class="mx-4 mb-4 space-y-3">
       <div class="flex items-center gap-3">
