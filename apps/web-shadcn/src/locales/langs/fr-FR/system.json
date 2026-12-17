@@ -452,6 +452,7 @@
     "nameCode": "Nom / Code",
     "operation": "Opération",
     "photoPath": "Chemin de la photo",
+    "avatar": "Avatar",
     "placeholder": "Rechercher un département...",
     "remark": "Remarque",
     "resetPassword": "Réinitialiser le mot de passe",

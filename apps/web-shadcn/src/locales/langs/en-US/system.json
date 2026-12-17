@@ -163,6 +163,7 @@
     "state": "State",
     "mobile": "Mobile",
     "photoPath": "Photo Path",
+    "avatar": "Avatar",
     "remark": "Remark",
     "createUser": "Created By",
     "createTime": "Creation Time",

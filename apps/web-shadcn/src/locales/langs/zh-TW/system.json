@@ -163,6 +163,7 @@
     "state": "狀態",
     "mobile": "手機號碼",
     "photoPath": "頭像路徑",
+    "avatar": "頭像",
     "remark": "備註",
     "createUser": "建立人",
     "createTime": "建立時間",
